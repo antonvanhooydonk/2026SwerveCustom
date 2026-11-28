@@ -725,11 +725,6 @@ public class DriveSubsystem extends SubsystemBase {
 
     // Reset drive setpoint for setpoint generator
     driveSetpoint = new SwerveSetpoint(new ChassisSpeeds(), getModuleStates(), kZeroFeedforwards);
-
-    // Reset slew rate limiters
-    xLimiter.reset(0.0);
-    yLimiter.reset(0.0);
-    rLimiter.reset(0.0);
     
     // Reset state variables
     fieldRelative = true;
@@ -754,11 +749,6 @@ public class DriveSubsystem extends SubsystemBase {
 
     // Reset drive setpoint for setpoint generator
     driveSetpoint = new SwerveSetpoint(new ChassisSpeeds(), getModuleStates(), kZeroFeedforwards);
-
-    // Reset slew rate limiters
-    xLimiter.reset(0.0);
-    yLimiter.reset(0.0);
-    rLimiter.reset(0.0);
     
     // Reset state variables
     fieldRelative = true;
@@ -777,11 +767,6 @@ public class DriveSubsystem extends SubsystemBase {
     if (!brakeMode) {
       setMotorBrake(true);
     }
-  
-    // Reset slew rate limiters
-    xLimiter.reset(0.0);
-    yLimiter.reset(0.0);
-    rLimiter.reset(0.0);
 
     // Log initialization
     Utils.logInfo("Drive subsystem initialized for post match");
