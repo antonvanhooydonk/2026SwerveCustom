@@ -103,9 +103,10 @@ public class DriveSubsystem extends SubsystemBase {
   // Cached zero feedforward for when the input speeds are invalid or feedforwards are unusable
   private static final DriveFeedforwards kZeroFeedforwards = DriveFeedforwards.zeros(4);
 
-  // Slew rate limiters for joystick inputs to prevent sudden changes in speed
-  private final SlewRateLimiter xLimiter = new SlewRateLimiter(DriveConstants.kTranslationSlewRateLimit);
-  private final SlewRateLimiter yLimiter = new SlewRateLimiter(DriveConstants.kTranslationSlewRateLimit);
+  // Translation is limited as one vector so the direction of travel isn't bent
+  // during fast stick changes. Values are in joystick units (-1..1).
+  private double limitedX = 0.0;
+  private double limitedY = 0.0;
   private final SlewRateLimiter rLimiter = new SlewRateLimiter(DriveConstants.kRotationSlewRateLimit);
 
   // Current robot state
@@ -693,6 +694,36 @@ public class DriveSubsystem extends SubsystemBase {
     return getPose().getTranslation().getDistance(targetPose.getTranslation());
   }
 
+  /** 
+   * Resets the translation limiter to zero. 
+   */
+  private void resetTranslationLimiter() {
+    limitedX = 0.0;
+    limitedY = 0.0;
+  }
+
+  /**
+   * Limits how fast the translation command vector can change, as a single vector.
+   * Results are stored in global variables limitedX / limitedY.
+   */
+  private void limitTranslation(double x, double y) {
+    double maxStep = DriveConstants.kTranslationSlewRateLimit * DriveConstants.kPeriodicTimeSeconds;
+
+    double dx = x - limitedX;
+    double dy = y - limitedY;
+    double dist = Math.hypot(dx, dy);
+
+    // If the requested change is bigger than allowed, shrink it but keep its direction
+    if (dist > maxStep) {
+      double scale = maxStep / dist;
+      dx *= scale;
+      dy *= scale;
+    }
+
+    limitedX += dx;
+    limitedY += dy;
+  }
+
   // ---------------------------------------------------------------------------------------
   // Public triggers that expose private state
   // ---------------------------------------------------------------------------------------
@@ -898,8 +929,7 @@ public class DriveSubsystem extends SubsystemBase {
     return startRun(
       () -> {
         // Reset slew rate limiters when the command starts to avoid sudden jumps in speed
-        xLimiter.reset(0.0);
-        yLimiter.reset(0.0);
+        resetTranslationLimiter();
         rLimiter.reset(0.0);
       },
       () -> {
@@ -935,8 +965,9 @@ public class DriveSubsystem extends SubsystemBase {
         rSpeed = Math.copySign(Math.pow(Math.abs(rSpeed), DriveConstants.kJoystickInputExponent), rSpeed);
 
         // Apply slew rate limiting to smooth out sudden changes in speed
-        xSpeed = xLimiter.calculate(xSpeed);
-        ySpeed = yLimiter.calculate(ySpeed);
+        limitTranslation(xSpeed, ySpeed);
+        xSpeed = limitedX;
+        ySpeed = limitedY;
         rSpeed = rLimiter.calculate(rSpeed);
 
         // If slow mode is enabled, scale down speeds for finer control
