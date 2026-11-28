@@ -6,9 +6,14 @@ package frc.robot.subsystems.led;
 
 import static edu.wpi.first.units.Units.Meters;
 import static edu.wpi.first.units.Units.Percent;
+import static edu.wpi.first.units.Units.Second;
+
+import java.util.Map;
 
 import edu.wpi.first.units.measure.Dimensionless;
 import edu.wpi.first.units.measure.Distance;
+import edu.wpi.first.wpilibj.LEDPattern;
+import edu.wpi.first.wpilibj.util.Color;
 
 /**
  * The Constants class provides a convenient place for teams to hold robot-wide numerical or boolean constants. This
@@ -30,4 +35,11 @@ public final class LEDConstants {
 
   /** Control the brightness of the LEDs [0, 100] */
   public static final Dimensionless kBrightness = Percent.of(65);
+
+  /** Team colors. LEDs render copper as orange or red, so tune these on the real strip. */
+  public static final Color kCopper = new Color(184, 115, 51);
+  public static final Color kGreen = new Color(0, 200, 60);
+  public static final LEDPattern kTeamColorsPattern = LEDPattern
+    .steps(Map.of(0.0, LEDConstants.kCopper, 0.5, LEDConstants.kGreen))
+    .scrollAtRelativeSpeed(Percent.per(Second).of(25));
 }

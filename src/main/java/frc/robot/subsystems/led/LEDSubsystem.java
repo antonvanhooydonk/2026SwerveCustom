@@ -95,6 +95,7 @@ public class LEDSubsystem extends SubsystemBase {
    */
   public void postMatch() {
     cancelCurrent();
+    setPattern(LEDConstants.kTeamColorsPattern);
     Utils.logInfo("LED subsystem initialized for post match");
   }
 
@@ -160,5 +161,15 @@ public class LEDSubsystem extends SubsystemBase {
   public Command errorCommand() {
     return setPatternCommand(LEDPattern.solid(Color.kMagenta))
       .withName("LED_Error");
+  }
+
+  /**
+   * Command to display the team colors (copper and green) as a slowly
+   * scrolling pair of bands. Runs until interrupted.
+   * @return Command with team colors LED
+   */
+  public Command teamColorsCommand() {
+    return setPatternCommand(LEDConstants.kTeamColorsPattern)
+      .withName("LED_TeamColors");
   }
 }
