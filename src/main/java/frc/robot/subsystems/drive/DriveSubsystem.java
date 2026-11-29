@@ -65,6 +65,7 @@ import frc.robot.Constants.AnalogConstants;
 import frc.robot.Constants.CANConstants;
 import frc.robot.Constants.FieldConstants;
 import frc.robot.Constants.TuningConstants;
+import frc.robot.shared.SlewRateLimiter2d;
 import frc.robot.shared.SparkMaxTuner;
 import frc.robot.shared.TalonFXTuner;
 import frc.robot.shared.Utils;
@@ -103,11 +104,13 @@ public class DriveSubsystem extends SubsystemBase {
   // Cached zero feedforward for when the input speeds are invalid or feedforwards are unusable
   private static final DriveFeedforwards kZeroFeedforwards = DriveFeedforwards.zeros(4);
 
-  // Translation is limited as one vector so the direction of travel isn't bent
-  // during fast stick changes. Values are in joystick units (-1..1).
-  private double limitedX = 0.0;
-  private double limitedY = 0.0;
-  private final SlewRateLimiter rLimiter = new SlewRateLimiter(DriveConstants.kRotationSlewRateLimit);
+  // Slew rate limiters for joystick translation and rotation
+  private final SlewRateLimiter2d translationLimiter = new SlewRateLimiter2d(
+    DriveConstants.kMaxAccelMetersPerSecondSq
+  );
+  private final SlewRateLimiter rLimiter = new SlewRateLimiter(
+    DriveConstants.kRotationSlewRateLimit * DriveConstants.kMaxAngularSpeedRadsPerSecond
+  );
 
   // Current robot state
   private boolean fieldRelative = true;
@@ -694,36 +697,6 @@ public class DriveSubsystem extends SubsystemBase {
     return getPose().getTranslation().getDistance(targetPose.getTranslation());
   }
 
-  /** 
-   * Resets the translation limiter to zero. 
-   */
-  private void resetTranslationLimiter() {
-    limitedX = 0.0;
-    limitedY = 0.0;
-  }
-
-  /**
-   * Limits how fast the translation command vector can change, as a single vector.
-   * Results are stored in global variables limitedX / limitedY.
-   */
-  private void limitTranslation(double x, double y) {
-    double maxStep = DriveConstants.kTranslationSlewRateLimit * DriveConstants.kPeriodicTimeSeconds;
-
-    double dx = x - limitedX;
-    double dy = y - limitedY;
-    double dist = Math.hypot(dx, dy);
-
-    // If the requested change is bigger than allowed, shrink it but keep its direction
-    if (dist > maxStep) {
-      double scale = maxStep / dist;
-      dx *= scale;
-      dy *= scale;
-    }
-
-    limitedX += dx;
-    limitedY += dy;
-  }
-
   // ---------------------------------------------------------------------------------------
   // Public triggers that expose private state
   // ---------------------------------------------------------------------------------------
@@ -921,41 +894,53 @@ public class DriveSubsystem extends SubsystemBase {
    * @param rSpeedSupplier Rotation speed (-1 to 1)
    */
   public Command driveCommand(
-    DoubleSupplier xSpeedSupplier, 
-    DoubleSupplier ySpeedSupplier, 
+    DoubleSupplier xSpeedSupplier,
+    DoubleSupplier ySpeedSupplier,
     DoubleSupplier rSpeedSupplier
   ) {
-    // Return a command that runs the drive logic
     return startRun(
       () -> {
-        // Reset slew rate limiters when the command starts to avoid sudden jumps in speed
-        resetTranslationLimiter();
-        rLimiter.reset(0.0);
+        // Seed the limiters with the robot's current motion so retaking control
+        // (e.g. after an align command) doesn't hitch. The limiters work in the
+        // driver's stick frame, which for field-relative means undoing the red-alliance flip.
+        ChassisSpeeds current;
+        if (isFieldRelative()) {
+          int invert = Utils.isRedAlliance() ? -1 : 1;
+          ChassisSpeeds fs = getFieldRelativeSpeeds();
+          current = new ChassisSpeeds(
+            fs.vxMetersPerSecond * invert,
+            fs.vyMetersPerSecond * invert,
+            fs.omegaRadiansPerSecond
+          );
+        } else {
+          current = getRobotRelativeSpeeds();
+        }
+        translationLimiter.reset(new Translation2d(current.vxMetersPerSecond, current.vyMetersPerSecond));
+        rLimiter.reset(current.omegaRadiansPerSecond);
       },
       () -> {
         // Get raw joystick inputs from the suppliers every cycle
-        double rawX = xSpeedSupplier.getAsDouble();
-        double rawY = ySpeedSupplier.getAsDouble();
-        double rawR = rSpeedSupplier.getAsDouble();
+        double rawX = MathUtil.clamp(xSpeedSupplier.getAsDouble(), -1.0, 1.0);
+        double rawY = MathUtil.clamp(ySpeedSupplier.getAsDouble(), -1.0, 1.0);
+        double rawR = MathUtil.clamp(rSpeedSupplier.getAsDouble(), -1.0, 1.0);
 
-        // Clamp the raw inputs to -1..1 to avoid any unexpected values
-        rawX = MathUtil.clamp(rawX, -1.0, 1.0);
-        rawY = MathUtil.clamp(rawY, -1.0, 1.0);
-        rawR = MathUtil.clamp(rawR, -1.0, 1.0);
-        
         double magnitude = Math.hypot(rawX, rawY);
         double xSpeed = 0;
         double ySpeed = 0;
 
-        // Apply circular deadband for translation 
+        // Apply circular deadband for translation
         if (magnitude > DriveConstants.kJoystickDeadband) {
           // Rescale so speed starts at 0 at the edge of the deadband
-          double clippedMagnitude = MathUtil.clamp((magnitude - DriveConstants.kJoystickDeadband) / (1.0 - DriveConstants.kJoystickDeadband), 0.0, 1.0);
-          
+          double clippedMagnitude = MathUtil.clamp(
+            (magnitude - DriveConstants.kJoystickDeadband) / (1.0 - DriveConstants.kJoystickDeadband),
+            0.0, 
+            1.0
+          );
+
           // Apply squaring/cubing to the clipped magnitude
           double curvedMagnitude = Math.pow(clippedMagnitude, DriveConstants.kJoystickInputExponent);
 
-          // Re-apply the direction sign to the new magnitude
+          // Re-apply the direction to the new magnitude
           xSpeed = (rawX / magnitude) * curvedMagnitude;
           ySpeed = (rawY / magnitude) * curvedMagnitude;
         }
@@ -963,12 +948,6 @@ public class DriveSubsystem extends SubsystemBase {
         // Apply 1D deadband and squaring for rotation
         double rSpeed = MathUtil.applyDeadband(rawR, DriveConstants.kJoystickDeadband);
         rSpeed = Math.copySign(Math.pow(Math.abs(rSpeed), DriveConstants.kJoystickInputExponent), rSpeed);
-
-        // Apply slew rate limiting to smooth out sudden changes in speed
-        limitTranslation(xSpeed, ySpeed);
-        xSpeed = limitedX;
-        ySpeed = limitedY;
-        rSpeed = rLimiter.calculate(rSpeed);
 
         // If slow mode is enabled, scale down speeds for finer control
         if (isSlowMode()) {
@@ -982,6 +961,12 @@ public class DriveSubsystem extends SubsystemBase {
         double ySpeedMPS = ySpeed * DriveConstants.kMaxSpeedMetersPerSecond;
         double rSpeedRad = rSpeed * DriveConstants.kMaxAngularSpeedRadsPerSecond;
 
+        // Slew rate limit in physical units (after slow mode, so toggling it ramps smoothly)
+        Translation2d limited = translationLimiter.calculate(new Translation2d(xSpeedMPS, ySpeedMPS));
+        xSpeedMPS = limited.getX();
+        ySpeedMPS = limited.getY();
+        rSpeedRad = rLimiter.calculate(rSpeedRad);
+
         // Create robot-relative chassis speeds
         ChassisSpeeds chassisSpeeds;
         if (isFieldRelative()) {
@@ -991,9 +976,9 @@ public class DriveSubsystem extends SubsystemBase {
 
           // Convert field-relative speeds to robot-relative speeds
           chassisSpeeds = ChassisSpeeds.fromFieldRelativeSpeeds(
-            xSpeedMPS * invert, 
-            ySpeedMPS * invert, 
-            rSpeedRad, 
+            xSpeedMPS * invert,
+            ySpeedMPS * invert,
+            rSpeedRad,
             getHeading()
           );
         } else {

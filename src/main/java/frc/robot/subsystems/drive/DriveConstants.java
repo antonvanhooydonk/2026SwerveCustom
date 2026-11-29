@@ -39,7 +39,6 @@ public final class DriveConstants {
   // ------------------------------------------------------------
   // Driver joystick settings
   // ------------------------------------------------------------
-  public static final double kTranslationSlewRateLimit = kMaxAccelMetersPerSecondSq / kMaxSpeedMetersPerSecond; // limit for translational acceleration, increase kMaxAccelMetersPerSecondSq if sluggish
   public static final double kRotationSlewRateLimit = 4.0; // limit for rotational acceleration
   public static final double kJoystickInputExponent = 2.0; // 2 to square, 3 to cube
   public static final double kJoystickDeadband  = 0.1; // typically 0.05 to 0.15
