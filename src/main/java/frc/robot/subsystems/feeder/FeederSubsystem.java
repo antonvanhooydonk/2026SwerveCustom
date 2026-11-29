@@ -68,15 +68,15 @@ public class FeederSubsystem extends SubsystemBase {
 
     // Initialize SysId routine (leader motor only)
     feederSysIdRoutine = TalonFXFactory.getSysIdRoutine("Feeder", feederMotor, this);
+    
+    // Initialize the TalonFXTuner for real-time tuning of PIDF constants
+    tuner = new TalonFXTuner("Feeder", TuningConstants.kTuneFeeder, config.Slot0, false, feederMotor);
 
     // set the default command for this subsystem
     setDefaultCommand(stopCommand());
 
     // Add data to dashboard
     SmartDashboard.putData("Feeder", this);
-    
-    // Initialize the TalonFXTuner for real-time tuning of PIDF constants
-    tuner = new TalonFXTuner("Feeder", TuningConstants.kTuneFeeder, config.Slot0, false, feederMotor);
 
     // Output initialization progress
     Utils.logInfo("Feeder subsystem initialized");

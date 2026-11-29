@@ -50,26 +50,8 @@ public class ClimberSubsystem extends SubsystemBase {
     // Initialize the climber motor (we're using a brushed CIM for the climber)
     climberMotor = SparkMaxFactory.createBrushedMotor(CANConstants.kClimberMotorID, config);
 
-    // Initialize closed-loop controller
-    climberController = climberMotor.getClosedLoopController();
-    
-    // Initialize encoder
-    climberEncoder = climberMotor.getEncoder();
-
-    // NOTE: Do NOT zero the encoder here, so a code restart doesn't shift the soft limits.
-    // Use setHomePositionCommand() (disabled-only) with the climber straight up.
-    // Bench-verify that the Spark encoder position survives a code restart.
-    updateCachedAngle();
-    Utils.logInfo("Climber startup angle (deg): " + Utils.showDouble(getAngleDegrees()));
-
     // Initialize SysId routine (leader motor only)
     sysIdRoutine = SparkMaxFactory.getSysIdRoutine("Climber", climberMotor, this);
-    
-    // set the default command for this subsystem
-    setDefaultCommand(holdAngleCommand());
-
-    // Initialize dashboard
-    SmartDashboard.putData("Climber", this);
     
     // Initialize the TalonFXTuner for real-time tuning of PIDF constants
     tuner = new SparkMaxTuner(
@@ -82,6 +64,24 @@ public class ClimberSubsystem extends SubsystemBase {
       true,
       climberMotor
     );
+
+    // Initialize closed-loop controller
+    climberController = climberMotor.getClosedLoopController();
+    
+    // Initialize encoder
+    climberEncoder = climberMotor.getEncoder();
+
+    // NOTE: Do NOT zero the encoder here, so a code restart doesn't shift the soft limits.
+    // Use setHomePositionCommand() (disabled-only) with the climber straight up.
+    // Bench-verify that the Spark encoder position survives a code restart.
+    updateCachedAngle();
+    Utils.logInfo("Climber startup angle (deg): " + Utils.showDouble(getAngleDegrees()));
+    
+    // set the default command for this subsystem
+    setDefaultCommand(holdAngleCommand());
+
+    // Initialize dashboard
+    SmartDashboard.putData("Climber", this);
       
     // Output initialization progress
     Utils.logInfo("Climber subsystem initialized");

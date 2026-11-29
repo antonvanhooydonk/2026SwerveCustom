@@ -90,6 +90,12 @@ public class ElevatorSubsystem extends SubsystemBase {
     leaderMotor = motors.leader();
     followerMotor = motors.follower();
 
+    // Initialize SysId routine (leader motor only)
+    sysIdRoutine = TalonFXFactory.getSysIdRoutine("Elevator", leaderMotor, this);
+    
+    // Initialize the TalonFXTuner for real-time tuning of PIDF constants
+    tuner = new TalonFXTuner("Elevator", TuningConstants.kTuneElevator, config.Slot0, true, leaderMotor, followerMotor);
+
     // Initialize control requests
     motionMagicRequest = new MotionMagicVoltage(0).withSlot(0).withEnableFOC(false);
 
@@ -102,9 +108,6 @@ public class ElevatorSubsystem extends SubsystemBase {
     updateCachedHeight();
     Utils.logInfo("Elevator startup height (m): " + Utils.showDouble(getHeightMeters()));
 
-    // Initialize SysId routine (leader motor only)
-    sysIdRoutine = TalonFXFactory.getSysIdRoutine("Elevator", leaderMotor, this);
-
     // Set default command
     setDefaultCommand(holdPositionCommand());
 
@@ -113,9 +116,6 @@ public class ElevatorSubsystem extends SubsystemBase {
 
     // Initialize simulation
     initSimulation();
-    
-    // Initialize the TalonFXTuner for real-time tuning of PIDF constants
-    tuner = new TalonFXTuner("Elevator", TuningConstants.kTuneElevator, config.Slot0, true, leaderMotor, followerMotor);
     
     // Output initialization progress
     Utils.logInfo("Elevator subsystem initialized");

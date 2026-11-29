@@ -93,6 +93,12 @@ public class TurretSubsystem extends SubsystemBase {
     // Create the turret motor with the given configuration
     turretMotor = TalonFXFactory.createMotor(CANConstants.kTurretMotorID, config);
 
+    // Initialize SysId routine
+    turretSysIdRoutine = TalonFXFactory.getSysIdRoutine("Turret", turretMotor, this);
+    
+    // Initialize the TalonFXTuner for real-time tuning of PIDF constants
+    tuner = new TalonFXTuner("Turret", TuningConstants.kTuneTurret, config.Slot0, false, turretMotor);
+
     // Initialize control request
     motionMagicRequest = new MotionMagicVoltage(0).withSlot(0).withEnableFOC(false);
 
@@ -107,9 +113,6 @@ public class TurretSubsystem extends SubsystemBase {
     updateCachedAngle();
     Utils.logInfo("Turret startup angle (deg): " + Utils.showDouble(getAngleDegrees()));
 
-    // Initialize SysId routine
-    turretSysIdRoutine = TalonFXFactory.getSysIdRoutine("Turret", turretMotor, this);
-
     // Set default command
     setDefaultCommand(stopCommand());
 
@@ -118,9 +121,6 @@ public class TurretSubsystem extends SubsystemBase {
 
     // Initialize simulation
     initSimulation();
-    
-    // Initialize the TalonFXTuner for real-time tuning of PIDF constants
-    tuner = new TalonFXTuner("Turret", TuningConstants.kTuneTurret, config.Slot0, false, turretMotor);
 
     // Output initialization progress
     Utils.logInfo("Turret subsystem initialized");

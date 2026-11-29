@@ -87,6 +87,9 @@ public class FlywheelSubsystem extends SubsystemBase {
 
     // Initialize SysId routine (leader motor only)
     flywheelSysIdRoutine = TalonFXFactory.getSysIdRoutine("Flywheel", flywheelLeader, this);
+    
+    // Initialize the TalonFXTuner for real-time tuning of PIDF constants
+    tuner = new TalonFXTuner("Flywheel", TuningConstants.kTuneFlywheel, config.Slot0, false, flywheelLeader, flywheelFollower);
 
     // Initialize RPM table for distance-based shooting
     initializeRPMTable();
@@ -96,9 +99,6 @@ public class FlywheelSubsystem extends SubsystemBase {
 
     // Add data to dashboard
     SmartDashboard.putData("Flywheel", this);
-    
-    // Initialize the TalonFXTuner for real-time tuning of PIDF constants
-    tuner = new TalonFXTuner("Flywheel", TuningConstants.kTuneFlywheel, config.Slot0, false, flywheelLeader, flywheelFollower);
 
     // Output initialization progress
     Utils.logInfo("Flywheel subsystem initialized");
