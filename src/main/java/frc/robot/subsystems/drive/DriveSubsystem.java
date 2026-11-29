@@ -191,19 +191,39 @@ public class DriveSubsystem extends SubsystemBase {
       module.periodic();
     }
 
-    // Live-tunable gains, shared by all four modules (only active per TuningConstants rules)
-    Slot0Configs driveBase = new Slot0Configs()
-      .withKP(DriveConstants.kDriveKP)
-      .withKI(DriveConstants.kDriveKI)
-      .withKD(DriveConstants.kDriveKD)
-      .withKS(DriveConstants.kDriveKS)
-      .withKV(DriveConstants.kDriveKV)
-      .withKA(DriveConstants.kDriveKA);
+    // Configure SysId routine for drive characterization
+    driveSysId = new SysIdRoutine(
+      new SysIdRoutine.Config(Volts.per(Second).of(1.0), Volts.of(7.0), Seconds.of(10.0)),
+      new SysIdRoutine.Mechanism(
+        volts -> {
+          for (var m : modules) {
+            m.setSteerAngle(0.0); // hold straight
+            m.setDriveVoltage(volts.in(Volts));
+          }
+        },
+        log -> {
+          for (int i = 0; i < 4; i++) {
+            log.motor("drive-" + modules[i].getName())
+              .voltage(sysIdVoltage.mut_replace(modules[i].getDriveVoltage(), Volts))
+              .linearPosition(sysIdDistance.mut_replace(modules[i].getDrivePositionMeters(), Meters))
+              .linearVelocity(sysIdLinVel.mut_replace(modules[i].getDriveVelocityMPS(), MetersPerSecond));
+          }
+        },
+        this
+      )
+    );
 
+    // Live-tunable gains, shared by all four modules (only active per TuningConstants rules)
     driveTuner = new TalonFXTuner(
       "Drive",
       TuningConstants.kTuneDrive,
-      driveBase,
+      new Slot0Configs()
+        .withKP(DriveConstants.kDriveKP)
+        .withKI(DriveConstants.kDriveKI)
+        .withKD(DriveConstants.kDriveKD)
+        .withKS(DriveConstants.kDriveKS)
+        .withKV(DriveConstants.kDriveKV)
+        .withKA(DriveConstants.kDriveKA),
       false,
       Arrays.stream(modules).map(DriveModule::getDriveMotor).toArray(TalonFX[]::new)
     );
@@ -259,28 +279,6 @@ public class DriveSubsystem extends SubsystemBase {
       DriveConstants.kRobotConfig, // Robot configuration
       Utils::isRedAlliance, // Method to flip path based on alliance color
       this // Reference to this subsystem to set requirements
-    );
-
-    // Configure SysId routine for drive characterization
-    driveSysId = new SysIdRoutine(
-      new SysIdRoutine.Config(Volts.per(Second).of(1.0), Volts.of(7.0), Seconds.of(10.0)),
-      new SysIdRoutine.Mechanism(
-        volts -> {
-          for (var m : modules) {
-            m.setSteerAngle(0.0); // hold straight
-            m.setDriveVoltage(volts.in(Volts));
-          }
-        },
-        log -> {
-          for (int i = 0; i < 4; i++) {
-            log.motor("drive-" + modules[i].getName())
-              .voltage(sysIdVoltage.mut_replace(modules[i].getDriveVoltage(), Volts))
-              .linearPosition(sysIdDistance.mut_replace(modules[i].getDrivePositionMeters(), Meters))
-              .linearVelocity(sysIdLinVel.mut_replace(modules[i].getDriveVelocityMPS(), MetersPerSecond));
-          }
-        },
-        this
-      )
     );
 
     // Simulation: start the "true" pose tracker at the same place as the estimator
