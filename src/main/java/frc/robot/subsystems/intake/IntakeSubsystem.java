@@ -4,13 +4,8 @@
 
 package frc.robot.subsystems.intake;
 
-import static edu.wpi.first.units.Units.Rotations;
-import static edu.wpi.first.units.Units.RotationsPerSecond;
-import static edu.wpi.first.units.Units.Volts;
-
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.VelocityVoltage;
-import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
@@ -83,17 +78,7 @@ public class IntakeSubsystem extends SubsystemBase {
     rollerVelocityRequest = new VelocityVoltage(0).withSlot(0).withEnableFOC(false);
 
     // Initialize SysId routine (leader motor only)
-    rollerSysIdRoutine = new SysIdRoutine(
-      new SysIdRoutine.Config(null, null, null, null),
-      new SysIdRoutine.Mechanism(
-        volts -> rollerMotor.setControl(new VoltageOut(volts.in(Volts))),
-        log -> log.motor("roller")
-          .voltage(Volts.of(rollerMotor.getMotorVoltage().getValueAsDouble()))
-          .angularPosition(Rotations.of(rollerMotor.getPosition().getValueAsDouble()))
-          .angularVelocity(RotationsPerSecond.of(rollerMotor.getVelocity().getValueAsDouble())),
-        this
-      )
-    );
+    rollerSysIdRoutine = TalonFXFactory.getSysIdRoutine("Intake", rollerMotor, this);
     
     // Ensure the intake is retracted at startup
     retract();

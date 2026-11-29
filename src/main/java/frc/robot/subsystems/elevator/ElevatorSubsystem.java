@@ -4,10 +4,6 @@
 
 package frc.robot.subsystems.elevator;
 
-import static edu.wpi.first.units.Units.Rotations;
-import static edu.wpi.first.units.Units.RotationsPerSecond;
-import static edu.wpi.first.units.Units.Volts;
-
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
@@ -107,17 +103,7 @@ public class ElevatorSubsystem extends SubsystemBase {
     Utils.logInfo("Elevator startup height (m): " + Utils.showDouble(getHeightMeters()));
 
     // Initialize SysId routine (leader motor only)
-    sysIdRoutine = new SysIdRoutine(
-      new SysIdRoutine.Config(null, null, null, null),
-      new SysIdRoutine.Mechanism(
-        volts -> leaderMotor.setControl(new VoltageOut(volts.in(Volts))),
-        log -> log.motor("leader")
-          .voltage(Volts.of(leaderMotor.getMotorVoltage().getValueAsDouble()))
-          .angularPosition(Rotations.of(leaderMotor.getPosition().getValueAsDouble()))
-          .angularVelocity(RotationsPerSecond.of(leaderMotor.getVelocity().getValueAsDouble())),
-        this
-      )
-    );
+    sysIdRoutine = TalonFXFactory.getSysIdRoutine("Elevator", leaderMotor, this);
 
     // Set default command
     setDefaultCommand(holdPositionCommand());
@@ -125,10 +111,8 @@ public class ElevatorSubsystem extends SubsystemBase {
     // Add data to dashboard
     SmartDashboard.putData("Elevator", this);
 
-    // Initialize simulation if running in simulation mode
-    if (RobotBase.isSimulation()) {
-      initSimulation();
-    }
+    // Initialize simulation
+    initSimulation();
     
     // Initialize the TalonFXTuner for real-time tuning of PIDF constants
     tuner = new TalonFXTuner("Elevator", TuningConstants.kTuneElevator, config.Slot0, true, leaderMotor, followerMotor);
@@ -176,6 +160,11 @@ public class ElevatorSubsystem extends SubsystemBase {
    * up the physics model and visualization for simulation mode.
    */
   private void initSimulation() {
+    // Only initialize simulation if running in simulation mode
+    if (!RobotBase.isSimulation()) {
+      return;
+    }
+
     leaderSim = leaderMotor.getSimState();
 
     // Match this to your InvertedValue. CounterClockwise_Positive is the default.

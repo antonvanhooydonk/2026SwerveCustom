@@ -82,10 +82,8 @@ public class VisionSubsystem extends SubsystemBase {
       }
     }
 
-    // Initialize simulation if running in simulation mode
-    if (RobotBase.isSimulation()) {
-      initSimulation();
-    }
+    // Initialize simulation
+    initSimulation();
 
     // Initialize dashboard values
     SmartDashboard.putData("Vision", this);
@@ -133,6 +131,11 @@ public class VisionSubsystem extends SubsystemBase {
    * This is only called in simulation mode.
    */
   private void initSimulation() {
+    // Only initialize simulation if running in simulation mode
+    if (!RobotBase.isSimulation()) {
+      return;
+    }
+    
     visionSim = new VisionSystemSim("AprilTags");
     visionSim.addAprilTags(FieldConstants.kFieldLayout);
 

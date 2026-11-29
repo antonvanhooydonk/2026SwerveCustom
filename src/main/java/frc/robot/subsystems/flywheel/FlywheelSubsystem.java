@@ -4,15 +4,10 @@
 
 package frc.robot.subsystems.flywheel;
 
-import static edu.wpi.first.units.Units.Rotations;
-import static edu.wpi.first.units.Units.RotationsPerSecond;
-import static edu.wpi.first.units.Units.Volts;
-
 import java.util.function.Supplier;
 
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.VelocityVoltage;
-import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
@@ -91,17 +86,7 @@ public class FlywheelSubsystem extends SubsystemBase {
     flywheelVelocityRequest = new VelocityVoltage(0).withSlot(0).withEnableFOC(false);
 
     // Initialize SysId routine (leader motor only)
-    flywheelSysIdRoutine = new SysIdRoutine(
-      new SysIdRoutine.Config(null, null, null, null),
-      new SysIdRoutine.Mechanism(
-        volts -> flywheelLeader.setControl(new VoltageOut(volts.in(Volts))),
-        log -> log.motor("flywheel")
-          .voltage(Volts.of(flywheelLeader.getMotorVoltage().getValueAsDouble()))
-          .angularPosition(Rotations.of(flywheelLeader.getPosition().getValueAsDouble()))
-          .angularVelocity(RotationsPerSecond.of(flywheelLeader.getVelocity().getValueAsDouble())),
-        this
-      )
-    );
+    flywheelSysIdRoutine = TalonFXFactory.getSysIdRoutine("Flywheel", flywheelLeader, this);
 
     // Initialize RPM table for distance-based shooting
     initializeRPMTable();

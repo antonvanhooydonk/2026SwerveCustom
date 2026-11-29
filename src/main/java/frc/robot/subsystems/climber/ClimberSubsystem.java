@@ -4,10 +4,6 @@
 
 package frc.robot.subsystems.climber;
 
-import static edu.wpi.first.units.Units.Rotations;
-import static edu.wpi.first.units.Units.RotationsPerSecond;
-import static edu.wpi.first.units.Units.Volts;
-
 import com.revrobotics.RelativeEncoder;
 import com.revrobotics.spark.SparkBase.ControlType;
 import com.revrobotics.spark.SparkClosedLoopController;
@@ -67,17 +63,7 @@ public class ClimberSubsystem extends SubsystemBase {
     Utils.logInfo("Climber startup angle (deg): " + Utils.showDouble(getAngleDegrees()));
 
     // Initialize SysId routine (leader motor only)
-    sysIdRoutine = new SysIdRoutine(
-      new SysIdRoutine.Config(null, null, null, null),
-      new SysIdRoutine.Mechanism(
-        volts -> climberMotor.setVoltage(volts),
-        log -> log.motor("climber")
-          .voltage(Volts.of(climberMotor.getAppliedOutput() * climberMotor.getBusVoltage()))
-          .angularPosition(Rotations.of(climberEncoder.getPosition()))
-          .angularVelocity(RotationsPerSecond.of(climberEncoder.getVelocity() / 60.0)),
-        this
-      )
-    );
+    sysIdRoutine = SparkMaxFactory.getSysIdRoutine("Climber", climberMotor, this);
     
     // set the default command for this subsystem
     setDefaultCommand(holdAngleCommand());

@@ -4,12 +4,20 @@
 
 package frc.robot.shared;
 
+import static edu.wpi.first.units.Units.Rotations;
+import static edu.wpi.first.units.Units.RotationsPerSecond;
+import static edu.wpi.first.units.Units.Volts;
+
 import com.ctre.phoenix6.StatusCode;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.Follower;
+import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
+
+import edu.wpi.first.wpilibj2.command.Subsystem;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
 /**
  * Utility class for creating TalonFX based motor controllers for Krakens, Talons, and Falcons. 
@@ -171,5 +179,26 @@ public final class TalonFXFactory {
 
     // Optimize the motor's CAN status frames to reduce bus utilization
     motor.optimizeBusUtilization();
+  }
+
+  /**
+   * Creates a SysIdRoutine for a TalonFX motor with the given name and subsystem.
+   * @param motorName The name of the motor
+   * @param motor The TalonFX motor
+   * @param subsystem The subsystem the motor belongs to
+   * @return A SysIdRoutine for the given motor
+   */
+  public static SysIdRoutine getSysIdRoutine(String motorName, TalonFX motor, Subsystem subsystem) {
+    return new SysIdRoutine(
+      new SysIdRoutine.Config(null, null, null, null),
+      new SysIdRoutine.Mechanism(
+        volts -> motor.setControl(new VoltageOut(volts.in(Volts))),
+        log -> log.motor(motorName)
+          .voltage(Volts.of(motor.getMotorVoltage().getValueAsDouble()))
+          .angularPosition(Rotations.of(motor.getPosition().getValueAsDouble()))
+          .angularVelocity(RotationsPerSecond.of(motor.getVelocity().getValueAsDouble())),
+        subsystem
+      )
+    );
   }
 }

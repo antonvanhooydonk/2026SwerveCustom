@@ -4,15 +4,10 @@
 
 package frc.robot.subsystems.feeder;
 
-import static edu.wpi.first.units.Units.Rotations;
-import static edu.wpi.first.units.Units.RotationsPerSecond;
-import static edu.wpi.first.units.Units.Volts;
-
 import java.util.function.BooleanSupplier;
 
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.VelocityVoltage;
-import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
@@ -72,17 +67,7 @@ public class FeederSubsystem extends SubsystemBase {
     feederVelocityRequest = new VelocityVoltage(0).withSlot(0).withEnableFOC(false);
 
     // Initialize SysId routine (leader motor only)
-    feederSysIdRoutine = new SysIdRoutine(
-      new SysIdRoutine.Config(null, null, null, null),
-      new SysIdRoutine.Mechanism(
-        volts -> feederMotor.setControl(new VoltageOut(volts.in(Volts))),
-        log -> log.motor("feeder")
-          .voltage(Volts.of(feederMotor.getMotorVoltage().getValueAsDouble()))
-          .angularPosition(Rotations.of(feederMotor.getPosition().getValueAsDouble()))
-          .angularVelocity(RotationsPerSecond.of(feederMotor.getVelocity().getValueAsDouble())),
-        this
-      )
-    );
+    feederSysIdRoutine = TalonFXFactory.getSysIdRoutine("Feeder", feederMotor, this);
 
     // set the default command for this subsystem
     setDefaultCommand(stopCommand());

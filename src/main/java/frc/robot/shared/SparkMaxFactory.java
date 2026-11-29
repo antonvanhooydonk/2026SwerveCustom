@@ -4,10 +4,18 @@
 
 package frc.robot.shared;
 
+import static edu.wpi.first.units.Units.Rotations;
+import static edu.wpi.first.units.Units.RotationsPerSecond;
+import static edu.wpi.first.units.Units.Volts;
+
 import com.revrobotics.PersistMode;
 import com.revrobotics.REVLibError;
 import com.revrobotics.ResetMode;
 import com.revrobotics.spark.config.SparkMaxConfig;
+
+import edu.wpi.first.wpilibj2.command.Subsystem;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
 
@@ -232,5 +240,26 @@ public final class SparkMaxFactory {
 
     // Partial patch the configuration to the motor
     patchConfig(motor, signals);
+  }
+
+  /**
+   * Creates a SysIdRoutine for a SparkMax motor with the given name and subsystem.
+   * @param motorName The name of the motor
+   * @param motor The SparkMax motor
+   * @param subsystem The subsystem the motor belongs to
+   * @return A SysIdRoutine for the given motor
+   */
+  public static SysIdRoutine getSysIdRoutine(String motorName, SparkMax motor, Subsystem subsystem) {
+    return new SysIdRoutine(
+      new SysIdRoutine.Config(null, null, null, null),
+      new SysIdRoutine.Mechanism(
+        volts -> motor.setVoltage(volts),
+        log -> log.motor(motorName)
+          .voltage(Volts.of(motor.getAppliedOutput() * motor.getBusVoltage()))
+          .angularPosition(Rotations.of(motor.getEncoder().getPosition()))
+          .angularVelocity(RotationsPerSecond.of(motor.getEncoder().getVelocity() / 60.0)),
+        subsystem
+      )
+    );
   }
 }

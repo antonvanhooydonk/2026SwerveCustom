@@ -4,10 +4,6 @@
 
 package frc.robot.subsystems.turret;
 
-import static edu.wpi.first.units.Units.Rotations;
-import static edu.wpi.first.units.Units.RotationsPerSecond;
-import static edu.wpi.first.units.Units.Volts;
-
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
@@ -112,17 +108,7 @@ public class TurretSubsystem extends SubsystemBase {
     Utils.logInfo("Turret startup angle (deg): " + Utils.showDouble(getAngleDegrees()));
 
     // Initialize SysId routine
-    turretSysIdRoutine = new SysIdRoutine(
-      new SysIdRoutine.Config(null, null, null, null),
-      new SysIdRoutine.Mechanism(
-        volts -> turretMotor.setControl(new VoltageOut(volts.in(Volts))),
-        log -> log.motor("turret")
-          .voltage(Volts.of(turretMotor.getMotorVoltage().getValueAsDouble()))
-          .angularPosition(Rotations.of(turretMotor.getPosition().getValueAsDouble()))
-          .angularVelocity(RotationsPerSecond.of(turretMotor.getVelocity().getValueAsDouble())),
-        this
-      )
-    );
+    turretSysIdRoutine = TalonFXFactory.getSysIdRoutine("Turret", turretMotor, this);
 
     // Set default command
     setDefaultCommand(stopCommand());
@@ -130,10 +116,8 @@ public class TurretSubsystem extends SubsystemBase {
     // Add data to dashboard
     SmartDashboard.putData("Turret", this);
 
-    // Initialize simulation if running in simulation mode
-    if (RobotBase.isSimulation()) {
-      initSimulation();
-    }
+    // Initialize simulation
+    initSimulation();
     
     // Initialize the TalonFXTuner for real-time tuning of PIDF constants
     tuner = new TalonFXTuner("Turret", TuningConstants.kTuneTurret, config.Slot0, false, turretMotor);
@@ -153,6 +137,11 @@ public class TurretSubsystem extends SubsystemBase {
 
   @Override
   public void simulationPeriodic() {
+    // Only initialize simulation if running in simulation mode
+    if (!RobotBase.isSimulation()) {
+      return;
+    }
+
     turretMotorSim.setSupplyVoltage(RobotController.getBatteryVoltage());
 
     turretSim.setInputVoltage(turretMotorSim.getMotorVoltage());
