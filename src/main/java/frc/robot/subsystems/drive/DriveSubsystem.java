@@ -71,7 +71,7 @@ import frc.robot.shared.TalonFXTuner;
 import frc.robot.shared.Utils;
 
 /**
- * Swerve drive subsystem using YAGSL.
+ * Swerve drive subsystem.
  * 
  * Integrated functionality:
  * 1. PathPlanner 
@@ -135,8 +135,7 @@ public class DriveSubsystem extends SubsystemBase {
   private final SparkMaxTuner steerTuner;
 
   /**
-   * Creates a new swerve DriveSubsystem using the YAGSL library.
-   * @param directory The directory containing the swerve drive JSON configuration
+   * Creates a new swerve DriveSubsystem.
    */
   public DriveSubsystem() {
     // Create the gyro
@@ -375,7 +374,7 @@ public class DriveSubsystem extends SubsystemBase {
     // Fall back to zero feedforward if the speeds were bad or the forces are unusable
     DriveFeedforwards ff = (validSpeeds && isValidFeedforwards(feedforwards)) ? feedforwards : kZeroFeedforwards;
     
-    // Copy so we never modify PathPlanner's array or the shared zero array
+    // Get the linear feedforward forces for each module (FL, FR, BL, BR)
     Force[] desiredForces = ff.linearForces();
 
     // Compensate for skew when translating and rotating simultaneously
@@ -853,6 +852,10 @@ public class DriveSubsystem extends SubsystemBase {
 
       // Increment the count of accepted vision measurements for monitoring purposes
       acceptedVisionCount++;
+
+      // Any accepted measurement ends the current jump streak
+      jumpStreakStartSeconds = Double.NaN;
+      lastRejectedJump = null;
     } catch (Exception ex) {
       Utils.logError("Error adding vision measurement: " + ex.getMessage());
     }
