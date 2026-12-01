@@ -101,7 +101,7 @@ public final class DriveConstants {
   public static final double kRobotMassKg = Units.lbsToKilograms(134);
   public static final double kRobotMOI = (1.0 / 12.0) * kRobotMassKg * ((kTrackWidthMeters * kTrackWidthMeters) + (kWheelBaseMeters * kWheelBaseMeters)); // kg m^2, moment of inertia about center of robot
   public static final double kMaxDriveVelocityAt12VoltsMPS = Units.feetToMeters(15.5); // MK4i L2 Kraken non-FOC With 14t pinion (https://www.swervedrivespecialties.com/products/mk4i-swerve-module?variant=47316033798445)
-  public static final double kSteerMaxAngularSpeedRadsPerSecond = Units.rotationsToRadians(3.25); // steering motor max rotational speed (not the same as robot rotational speed)
+  public static final double kSteerMaxAngularSpeedRadsPerSecond = Units.rotationsToRadians(3.0); // steering motor max rotational speed (not the same as robot rotational speed)
   public static final double kDriveMotorKT = 0.0194; // Torque constant of the drive motor (Nm/A)
   public static final double kDriveMotorOhms = 0.033; // Resistance of the drive motor (Ohms)
   public static final double kDriveVoltsPerNewton = kWheelRadiusMeters / kDriveGearRatio / kDriveMotorKT * kDriveMotorOhms;
