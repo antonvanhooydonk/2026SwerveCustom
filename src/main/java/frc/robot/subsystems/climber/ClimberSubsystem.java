@@ -51,7 +51,12 @@ public class ClimberSubsystem extends SubsystemBase {
     climberMotor = SparkMaxFactory.createBrushedMotor(CANConstants.kClimberMotorID, config);
 
     // Initialize SysId routine (leader motor only)
-    sysIdRoutine = SparkMaxFactory.getSysIdRoutine("Climber", climberMotor, this);
+    sysIdRoutine = SparkMaxFactory.createSysIdRoutine(
+      "Climber", 
+      climberMotor,
+      0.3, 1.5, 3.0, 
+      this
+    );
     
     // Initialize the TalonFXTuner for real-time tuning of PIDF constants
     tuner = new SparkMaxTuner(

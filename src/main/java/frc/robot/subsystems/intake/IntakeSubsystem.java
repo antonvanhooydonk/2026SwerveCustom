@@ -78,7 +78,12 @@ public class IntakeSubsystem extends SubsystemBase {
     rollerVelocityRequest = new VelocityVoltage(0).withSlot(0).withEnableFOC(false);
 
     // Initialize SysId routine (leader motor only)
-    rollerSysIdRoutine = TalonFXFactory.getSysIdRoutine("Intake", rollerMotor, this);
+    rollerSysIdRoutine = TalonFXFactory.createSysIdRoutine(
+      "Intake", 
+      rollerMotor, 
+      1.00, 7.0, 8.0, 
+      this
+    );
     
     // Initialize the TalonFXTuner for real-time tuning of PIDF constants
     tuner = new TalonFXTuner("Intake", TuningConstants.kTuneIntake, config.Slot0, false, rollerMotor);

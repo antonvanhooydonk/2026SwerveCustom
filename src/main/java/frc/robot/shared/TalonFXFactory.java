@@ -6,9 +6,13 @@ package frc.robot.shared;
 
 import static edu.wpi.first.units.Units.Rotations;
 import static edu.wpi.first.units.Units.RotationsPerSecond;
+import static edu.wpi.first.units.Units.Second;
+import static edu.wpi.first.units.Units.Seconds;
 import static edu.wpi.first.units.Units.Volts;
 
+import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusCode;
+import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.Follower;
@@ -16,8 +20,12 @@ import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 
+import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj2.command.Subsystem;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Config;
 
 /**
  * Utility class for creating TalonFX based motor controllers for Krakens, Talons, and Falcons. 
@@ -184,19 +192,38 @@ public final class TalonFXFactory {
   /**
    * Creates a SysIdRoutine for a TalonFX motor with the given name and subsystem.
    * @param motorName The name of the motor
-   * @param motor The TalonFX motor
+   * @param motor The TalonFX motor to run the SysId routine on
+   * @param rampRate The voltage ramp rate, determines kS
+   * @param stepVoltage The voltage steps, determines kA
+   * @param timeout The routine timeout in seconds
    * @param subsystem The subsystem the motor belongs to
    * @return A SysIdRoutine for the given motor
    */
-  public static SysIdRoutine getSysIdRoutine(String motorName, TalonFX motor, Subsystem subsystem) {
+  public static SysIdRoutine createSysIdRoutine(
+    String motorName,
+    TalonFX motor,
+    double rampRate,
+    double stepVoltage,
+    double timeout,
+    Subsystem subsystem
+  ) {
+    StatusSignal<Voltage> voltage = motor.getMotorVoltage();
+    StatusSignal<Angle> position = motor.getPosition();
+    StatusSignal<AngularVelocity> velocity = motor.getVelocity();
+    VoltageOut request = new VoltageOut(0.0).withEnableFOC(false);
+    Config config = new Config(Volts.per(Second).of(rampRate), Volts.of(stepVoltage), Seconds.of(timeout));
+    
     return new SysIdRoutine(
-      new SysIdRoutine.Config(null, null, null, null),
+      config,
       new SysIdRoutine.Mechanism(
-        volts -> motor.setControl(new VoltageOut(volts.in(Volts))),
-        log -> log.motor(motorName)
-          .voltage(Volts.of(motor.getMotorVoltage().getValueAsDouble()))
-          .angularPosition(Rotations.of(motor.getPosition().getValueAsDouble()))
-          .angularVelocity(RotationsPerSecond.of(motor.getVelocity().getValueAsDouble())),
+        volts -> motor.setControl(request.withOutput(volts.in(Volts))),
+        log -> {
+          BaseStatusSignal.refreshAll(voltage, position, velocity);
+          log.motor(motorName)
+            .voltage(Volts.of(voltage.getValueAsDouble()))
+            .angularPosition(Rotations.of(position.getValueAsDouble()))
+            .angularVelocity(RotationsPerSecond.of(velocity.getValueAsDouble()));
+        },
         subsystem
       )
     );

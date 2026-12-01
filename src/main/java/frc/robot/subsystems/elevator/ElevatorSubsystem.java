@@ -91,7 +91,12 @@ public class ElevatorSubsystem extends SubsystemBase {
     followerMotor = motors.follower();
 
     // Initialize SysId routine (leader motor only)
-    sysIdRoutine = TalonFXFactory.getSysIdRoutine("Elevator", leaderMotor, this);
+    sysIdRoutine = TalonFXFactory.createSysIdRoutine(
+      "Elevator", 
+      leaderMotor, 
+      0.5, 2.0, 3.0, 
+      this
+    );
     
     // Initialize the TalonFXTuner for real-time tuning of PIDF constants
     tuner = new TalonFXTuner("Elevator", TuningConstants.kTuneElevator, config.Slot0, true, leaderMotor, followerMotor);

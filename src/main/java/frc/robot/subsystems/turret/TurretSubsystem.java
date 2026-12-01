@@ -94,7 +94,12 @@ public class TurretSubsystem extends SubsystemBase {
     turretMotor = TalonFXFactory.createMotor(CANConstants.kTurretMotorID, config);
 
     // Initialize SysId routine
-    turretSysIdRoutine = TalonFXFactory.getSysIdRoutine("Turret", turretMotor, this);
+    turretSysIdRoutine = TalonFXFactory.createSysIdRoutine(
+      "Turret", 
+      turretMotor, 
+      0.6, 1.5, 3.0, 
+      this
+    );
     
     // Initialize the TalonFXTuner for real-time tuning of PIDF constants
     tuner = new TalonFXTuner("Turret", TuningConstants.kTuneTurret, config.Slot0, false, turretMotor);

@@ -86,7 +86,12 @@ public class FlywheelSubsystem extends SubsystemBase {
     flywheelVelocityRequest = new VelocityVoltage(0).withSlot(0).withEnableFOC(false);
 
     // Initialize SysId routine (leader motor only)
-    flywheelSysIdRoutine = TalonFXFactory.getSysIdRoutine("Flywheel", flywheelLeader, this);
+    flywheelSysIdRoutine = TalonFXFactory.createSysIdRoutine(
+      "Flywheel", 
+      flywheelLeader, 
+      0.75, 7.0, 10.0, 
+      this
+    );
     
     // Initialize the TalonFXTuner for real-time tuning of PIDF constants
     tuner = new TalonFXTuner("Flywheel", TuningConstants.kTuneFlywheel, config.Slot0, false, flywheelLeader, flywheelFollower);

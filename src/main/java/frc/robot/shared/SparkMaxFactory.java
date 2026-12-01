@@ -245,11 +245,21 @@ public final class SparkMaxFactory {
   /**
    * Creates a SysIdRoutine for a SparkMax motor with the given name and subsystem.
    * @param motorName The name of the motor
-   * @param motor The SparkMax motor
+   * @param motor The SparkMax motor to run the SysId routine on
+   * @param rampRate The voltage ramp rate, determines kS
+   * @param stepVoltage The voltage steps, determines kA
+   * @param timeout The routine timeout in seconds
    * @param subsystem The subsystem the motor belongs to
    * @return A SysIdRoutine for the given motor
    */
-  public static SysIdRoutine getSysIdRoutine(String motorName, SparkMax motor, Subsystem subsystem) {
+  public static SysIdRoutine createSysIdRoutine(
+    String motorName,
+    SparkMax motor,
+    double rampRate,
+    double stepVoltage,
+    double timeout,
+    Subsystem subsystem
+  ) {
     return new SysIdRoutine(
       new SysIdRoutine.Config(null, null, null, null),
       new SysIdRoutine.Mechanism(
