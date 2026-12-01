@@ -310,7 +310,7 @@ public class DriveModule implements Sendable {
     Rotation2d currentAngle = Rotation2d.fromRadians(getSteerAngleRadians());
 
     // Refresh the drive motor status signals (avoids newing StatusSignal each time)
-    BaseStatusSignal.refreshAll(drivePosition, driveVelocity);
+    BaseStatusSignal.refreshAll(drivePosition, driveVelocity, driveMotorVoltage, driveSupplyCurrent, driveTemp);
  
     // Update cached state (avoids newing SwerveModuleState each time)
     cachedState.speedMetersPerSecond = Conversions.rotationsToMeters(
@@ -686,9 +686,9 @@ public class DriveModule implements Sendable {
     builder.addDoubleProperty("Target Angle (deg)", () -> Utils.showDouble(targetState.angle.getDegrees()), null);
     builder.addDoubleProperty("Current Speed (mps)", () -> Utils.showDouble(cachedState.speedMetersPerSecond), null);
     builder.addDoubleProperty("Current Angle (deg)", () -> Utils.showDouble(cachedState.angle.getDegrees()), null);
-    builder.addDoubleProperty("Drive Voltage (V)", () -> Utils.showDouble(driveMotorVoltage.refresh().getValueAsDouble()), null);
-    builder.addDoubleProperty("Drive Current (A)", () -> Utils.showDouble(driveSupplyCurrent.refresh().getValueAsDouble()), null);
-    builder.addDoubleProperty("Drive Temp (deg C)", () -> Utils.showDouble(driveTemp.refresh().getValueAsDouble()), null);
+    builder.addDoubleProperty("Drive Voltage (V)", () -> Utils.showDouble(driveMotorVoltage.getValueAsDouble()), null);
+    builder.addDoubleProperty("Drive Current (A)", () -> Utils.showDouble(driveSupplyCurrent.getValueAsDouble()), null);
+    builder.addDoubleProperty("Drive Temp (deg C)", () -> Utils.showDouble(driveTemp.getValueAsDouble()), null);
     builder.addDoubleProperty("Steer Voltage (V)", () -> Utils.showDouble(getSteerVoltage()), null);
     builder.addDoubleProperty("Steer Current (A)", () -> Utils.showDouble(steerMotor.getOutputCurrent()), null);
     builder.addDoubleProperty("Steer Temp (deg C)", () -> Utils.showDouble(steerMotor.getMotorTemperature()), null);

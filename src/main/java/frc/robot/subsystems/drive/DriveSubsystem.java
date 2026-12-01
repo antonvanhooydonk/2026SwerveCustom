@@ -141,9 +141,6 @@ public class DriveSubsystem extends SubsystemBase {
     // Create the gyro
     gyro = new Navx2Gyro();
 
-    // Short delay so the module encoders initialize properly before we read them for the first time
-    Timer.delay(0.1);
-
     // Initialize swerve modules
     modules = new DriveModule[] {
       new DriveModule(
@@ -918,6 +915,12 @@ public class DriveSubsystem extends SubsystemBase {
         }
         translationLimiter.reset(new Translation2d(current.vxMetersPerSecond, current.vyMetersPerSecond));
         rLimiter.reset(current.omegaRadiansPerSecond);
+
+        // Reset the drive setpoint to the current speeds and module states so that
+        // the setpoint generator doesn't try to "catch up" to a stale setpoint.
+        if (DriveConstants.kUseSetpointGenerator) {
+          driveSetpoint = new SwerveSetpoint(getRobotRelativeSpeeds(), getModuleStates(), kZeroFeedforwards);
+        }
       },
       () -> {
         // Get raw joystick inputs from the suppliers every cycle
@@ -963,10 +966,12 @@ public class DriveSubsystem extends SubsystemBase {
         double rSpeedRad = rSpeed * DriveConstants.kMaxAngularSpeedRadsPerSecond;
 
         // Slew rate limit in physical units (after slow mode, so toggling it ramps smoothly)
-        Translation2d limited = translationLimiter.calculate(new Translation2d(xSpeedMPS, ySpeedMPS));
-        xSpeedMPS = limited.getX();
-        ySpeedMPS = limited.getY();
-        rSpeedRad = rLimiter.calculate(rSpeedRad);
+        if (!DriveConstants.kUseSetpointGenerator) {
+          Translation2d limited = translationLimiter.calculate(new Translation2d(xSpeedMPS, ySpeedMPS));
+          xSpeedMPS = limited.getX();
+          ySpeedMPS = limited.getY();
+          rSpeedRad = rLimiter.calculate(rSpeedRad);
+        }
 
         // Create robot-relative chassis speeds
         ChassisSpeeds chassisSpeeds;
