@@ -25,7 +25,7 @@ public final class VisionConstants {
   public static final boolean kDebug                    = true && kEnableVision; // ensure false at competitions
   public static final double kPoseAmbiguityThreshold    = 0.20;
   public static final double kFieldBorderMargin         = 0.50; // meters
-  public static final double kZMargin                   = 0.75; // meters
+  public static final double kZMargin                   = 0.40; // meters
 
   // PhotonVision's target area is a PERCENT of the image (0-100), not pixels.
   // Calibrate: stand ~5 m from a tag, read its area in the PhotonVision UI, and set this
@@ -42,6 +42,7 @@ public final class VisionConstants {
   public static final double kIgnoredThetaStdDev          = 1.0e6; // effectively "do not use heading"
   public static final double kMaxDistanceMeters           = 6.00;  // multi-tag estimates beyond this are rejected
   public static final double kSingleTagMaxDistanceMeters  = 4.00;  // single-tag estimates beyond this are rejected
+  public static final double kSingleTagStdDevMultiplier   = 2.0;   // single-tag estimates are less reliable, so inflate their std dev
   
   // Simulation constants (for testing without a real robot)
   public static final int kSimCameraWidthPx           = 1280;

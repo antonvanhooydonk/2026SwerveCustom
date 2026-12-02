@@ -228,6 +228,11 @@ public class VisionSubsystem extends SubsystemBase {
       VisionConstants.kMaxXYStdDev
     );
 
+    // Single-tag estimates are less reliable, so inflate their std dev
+    if (tagCount == 1) {
+      xyStdDev *= VisionConstants.kSingleTagStdDevMultiplier; // start at 2.0
+    }
+
     // Heading: the NavX owns heading while driving. Only use multi-tag heading
     // before the match (disabled) to help with initial alignment.
     double thetaStdDev = VisionConstants.kIgnoredThetaStdDev;

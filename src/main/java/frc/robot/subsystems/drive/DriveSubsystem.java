@@ -107,7 +107,8 @@ public class DriveSubsystem extends SubsystemBase {
 
   // Slew rate limiters for joystick translation and rotation
   private final SlewRateLimiter2d translationLimiter = new SlewRateLimiter2d(
-    DriveConstants.kMaxAccelMetersPerSecondSq
+    DriveConstants.kMaxAccelMetersPerSecondSq,
+    DriveConstants.kMaxDecelMetersPerSecondSq
   );
   private final SlewRateLimiter rLimiter = new SlewRateLimiter(
     DriveConstants.kRotationSlewRateLimit * DriveConstants.kMaxAngularSpeedRadsPerSecond
@@ -540,7 +541,7 @@ public class DriveSubsystem extends SubsystemBase {
    */
   private void resetOdometry(Pose2d pose) {
     Pose2d target = pose == null ? getSeedPose() : pose;
-    poseEstimator.resetPosition(gyro.getAngle(), getModulePositions(), target);
+    poseEstimator.resetPosition(odometryAngle, getModulePositions(), target);
 
     // In simulation there is no other way to place the robot, so teleport the true pose too
     if (simTruthOdometry != null) {
@@ -556,7 +557,7 @@ public class DriveSubsystem extends SubsystemBase {
    */
   private void resetHeading() {
     poseEstimator.resetPosition(
-      gyro.getAngle(), 
+      odometryAngle, 
       getModulePositions(), 
       new Pose2d(getPose().getTranslation(), getSeedPose().getRotation())
     );
