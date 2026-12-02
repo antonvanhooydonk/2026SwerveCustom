@@ -8,6 +8,7 @@ import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.auto.NamedCommands;
 import com.pathplanner.lib.commands.PathfindingCommand;
 
+import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -174,7 +175,9 @@ public class RobotContainer {
     // 3. home the climber (straight up)
     RobotModeTriggers
       .disabled()
-      .and(driverXbox.start())
+      .and(() -> !DriverStation.isFMSAttached())
+      .and(driverXbox.leftBumper())
+      .and(driverXbox.rightBumper())
       .onTrue(Commands.parallel(
         climberSubsystem.setHomePositionCommand(),
         elevatorSubsystem.setHomePositionCommand(),
