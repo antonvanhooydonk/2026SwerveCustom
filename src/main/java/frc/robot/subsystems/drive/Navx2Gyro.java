@@ -45,6 +45,11 @@ public class Navx2Gyro implements Sendable {
   // Debounce so a single dropped SPI frame doesn't flash an error
   private final Debouncer disconnectDebouncer = new Debouncer(0.25, DebounceType.kRising);
 
+  // Gyro must be connected and calibrated this long before field-relative driving is trusted again
+  private static final double kStableSeconds = 1.0;
+  private final Debouncer stableDebouncer = new Debouncer(kStableSeconds, DebounceType.kRising);
+  private boolean stable = false;
+
   /**
    * Creates a new Navx2Gyro object.
    */
@@ -71,6 +76,13 @@ public class Navx2Gyro implements Sendable {
     boolean connected = gyro.isConnected();
     boolean calibrating = gyro.isCalibrating();
 
+    // Existing debouncer: a loss only counts once it has lasted 0.25 s
+    boolean disconnected = disconnectDebouncer.calculate(!connected);
+
+    // Stable drops when the loss is confirmed (or calibration starts), and
+    // returns only after kStableSeconds of continuous good data
+    stable = stableDebouncer.calculate(!disconnected && !calibrating);
+
     // Report calibration result once, whenever it actually finishes
     if (connected && !calibrating && !calibrationReported) {
       calibrationReported = true;
@@ -93,7 +105,7 @@ public class Navx2Gyro implements Sendable {
       Utils.logError("Gyro calibration timed out!");
     }
 
-    disconnectedAlert.set(disconnectDebouncer.calculate(!connected));
+    disconnectedAlert.set(disconnected);
     calibrationAlert.set(calibrationTimedOut && calibrating);
   }
 
@@ -115,6 +127,15 @@ public class Navx2Gyro implements Sendable {
       return true;
     }
     return gyro.isConnected() && !gyro.isCalibrating();
+  }
+
+  /**
+   * True when the gyro has been connected and calibrated continuously for a short time.
+   * Drops immediately when the gyro is lost. Use this to decide whether to trust the
+   * heading for field-relative driving, and isReady() for the odometry angle itself.
+   */
+  public boolean isStable() {
+    return RobotBase.isSimulation() || stable;
   }
 
   /**

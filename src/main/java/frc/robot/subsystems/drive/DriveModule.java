@@ -138,6 +138,9 @@ public class DriveModule implements Sendable {
     // Initialize the drive motor
     driveMotor = TalonFXFactory.createMotor(this.driveMotorID, getDriveMotorConfig());
 
+    // Increase the drive motor's refresh rate
+    TalonFXFactory.optimize(driveMotor, 100, 100, false);
+
     // Initialize the steering motor
     steerMotor = SparkMaxFactory.createMotor(this.steerMotorID, getSteerMotorConfig());
 

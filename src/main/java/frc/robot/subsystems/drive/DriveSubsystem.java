@@ -39,6 +39,7 @@ import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.math.geometry.Twist2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.math.kinematics.SwerveDriveOdometry;
@@ -121,6 +122,10 @@ public class DriveSubsystem extends SubsystemBase {
   private long blurRejectedVisionCount = 0;
   private double jumpStreakStartSeconds = Double.NaN;
   private Translation2d lastRejectedJump = null;
+  private ChassisSpeeds robotRelativeSpeeds = new ChassisSpeeds();
+  private ChassisSpeeds fieldRelativeSpeeds = new ChassisSpeeds();
+  private Rotation2d odometryAngle;
+  private SwerveModulePosition[] lastPositions;
 
   // Alliance that the pose heading was last seeded for (empty = not seeded yet)
   private Optional<Alliance> seededAlliance = Optional.empty();
@@ -241,6 +246,10 @@ public class DriveSubsystem extends SubsystemBase {
       Arrays.stream(modules).map(DriveModule::getSteerMotor).toArray(SparkMax[]::new)
     );
 
+    // Cache the initial odometry angle and module positions
+    odometryAngle = gyro.getAngle();
+    lastPositions = getModulePositions();
+
     // Initialize swerve drive kinematics
     kinematics = new SwerveDriveKinematics(DriveConstants.kSwerveModuleTranslations);
     
@@ -308,8 +317,13 @@ public class DriveSubsystem extends SubsystemBase {
     }
 
     // Update odometry
-    poseEstimator.updateWithTime(Timer.getFPGATimestamp(), gyro.getAngle(), getModulePositions());
+    SwerveModulePosition[] positions = getModulePositions();
+    poseEstimator.updateWithTime(Timer.getFPGATimestamp(), updateOdometryAngle(positions), positions);
         
+    // Cache chassis speeds once per loop so callers don't recompute them
+    robotRelativeSpeeds = kinematics.toChassisSpeeds(getModuleStates());
+    fieldRelativeSpeeds = ChassisSpeeds.fromRobotRelativeSpeeds(robotRelativeSpeeds, getHeading());
+
     // Update field visualization
     field2d.setRobotPose(getPose());
 
@@ -558,7 +572,7 @@ public class DriveSubsystem extends SubsystemBase {
    */
   public void seedHeadingForAlliance() {
     // Don't seed (or cache the alliance) until the gyro angle is stable
-    if (!gyro.isReady()) {
+    if (!gyro.isStable()) {
       return;
     }
     
@@ -579,6 +593,24 @@ public class DriveSubsystem extends SubsystemBase {
     
     // cache the alliance so we don't re-seed until it changes
     seededAlliance = alliance;
+  }
+
+  /** 
+   * Updates the odometry angle based on the gyro if it is healthy, 
+   * or wheel-derived rotation if the gyro is lost.
+   * @param positions The current module positions
+   * @return The updated odometry angle as a Rotation2d
+   */
+  private Rotation2d updateOdometryAngle(SwerveModulePosition[] positions) {
+    if (gyro.isReady()) {
+      odometryAngle = gyro.getAngle();
+    } 
+    else {
+      Twist2d twist = kinematics.toTwist2d(lastPositions, positions);
+      odometryAngle = odometryAngle.plus(Rotation2d.fromRadians(twist.dtheta));
+    }
+    lastPositions = getModulePositions();
+    return odometryAngle;
   }
 
   /**
@@ -613,7 +645,7 @@ public class DriveSubsystem extends SubsystemBase {
    * @return Current robot-relative ChassisSpeeds
    */
   private ChassisSpeeds getRobotRelativeSpeeds() {
-    return kinematics.toChassisSpeeds(getModuleStates());
+    return robotRelativeSpeeds;
   }
 
   /**
@@ -621,7 +653,7 @@ public class DriveSubsystem extends SubsystemBase {
    * @return Current field-relative ChassisSpeeds
    */
   public ChassisSpeeds getFieldRelativeSpeeds() {
-    return ChassisSpeeds.fromRobotRelativeSpeeds(getRobotRelativeSpeeds(), getHeading());
+    return fieldRelativeSpeeds;
   }
 
   /**
@@ -655,7 +687,7 @@ public class DriveSubsystem extends SubsystemBase {
    * @return True if the gyro is connected and functional, false otherwise
    */
   private boolean isGyroConnected() {
-    return gyro != null && gyro.isReady();
+    return gyro != null && gyro.isStable();
   }
 
   /**
