@@ -11,6 +11,7 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 
 import static edu.wpi.first.units.Units.Newtons;
+import static edu.wpi.first.units.Units.Rotations;
 
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
@@ -314,7 +315,7 @@ public class DriveModule implements Sendable {
 
     // Refresh the drive motor status signals (avoids newing StatusSignal each time)
     BaseStatusSignal.refreshAll(drivePosition, driveVelocity, driveMotorVoltage, driveSupplyCurrent, driveTemp);
- 
+  
     // Update cached state (avoids newing SwerveModuleState each time)
     cachedState.speedMetersPerSecond = Conversions.rotationsToMeters(
       driveVelocity.getValueAsDouble(), 
@@ -323,9 +324,15 @@ public class DriveModule implements Sendable {
     );
     cachedState.angle = currentAngle;
 
+    // The position sample is a few ms old by the time we read it, so project it
+    // forward to "now" using the velocity signal.
+    double compensatedRotations = BaseStatusSignal
+      .getLatencyCompensatedValue(drivePosition, driveVelocity)
+      .in(Rotations);
+
     // Update cached position (avoids newing SwerveModuleState each time)
     cachedPosition.distanceMeters = Conversions.rotationsToMeters(
-      drivePosition.getValueAsDouble(),
+      compensatedRotations,
       DriveConstants.kDriveGearRatio,
       DriveConstants.kWheelCircumference
     );

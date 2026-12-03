@@ -174,14 +174,12 @@ public final class TalonFXFactory {
       motor.getPosition().setUpdateFrequency(10.0);
       motor.getMotorVoltage().setUpdateFrequency(10.0);
       motor.getSupplyCurrent().setUpdateFrequency(10.0);
-      motor.getTorqueCurrent().setUpdateFrequency(10.0);
       motor.getDeviceTemp().setUpdateFrequency(4.0);
     } else {
       motor.getVelocity().setUpdateFrequency(velocityUpdateHz);
       motor.getPosition().setUpdateFrequency(positionUpdateHz);
       motor.getMotorVoltage().setUpdateFrequency(50.0);
-      motor.getSupplyCurrent().setUpdateFrequency(50.0);
-      motor.getTorqueCurrent().setUpdateFrequency(20.0);
+      motor.getSupplyCurrent().setUpdateFrequency(10.0);
       motor.getDeviceTemp().setUpdateFrequency(4.0);
     }
 
