@@ -986,17 +986,20 @@ public class DriveSubsystem extends SubsystemBase {
         double rSpeed = MathUtil.applyDeadband(rawR, DriveConstants.kJoystickDeadband);
         rSpeed = Math.copySign(Math.pow(Math.abs(rSpeed), DriveConstants.kJoystickInputExponent), rSpeed);
 
-        // If slow mode is enabled, scale down speeds for finer control
-        if (isSlowMode()) {
-          xSpeed *= DriveConstants.kSlowModeScaling;
-          ySpeed *= DriveConstants.kSlowModeScaling;
-          rSpeed *= DriveConstants.kSlowModeScaling;
-        }
+        // Slow mode caps the top speed instead of scaling the stick, so it stays the same
+        // if kMaxSpeedMetersPerSecond changes. min() keeps loft-mode (low max speed) honest.
+        boolean slow = isSlowMode();
+        double maxSpeed = slow
+          ? Math.min(DriveConstants.kSlowModeMaxSpeedMetersPerSecond, DriveConstants.kMaxSpeedMetersPerSecond)
+          : DriveConstants.kMaxSpeedMetersPerSecond;
+        double maxRot = slow
+          ? Math.min(DriveConstants.kSlowModeMaxAngularSpeedRadsPerSecond, DriveConstants.kMaxAngularSpeedRadsPerSecond)
+          : DriveConstants.kMaxAngularSpeedRadsPerSecond;
 
         // Convert the joystick's -1..1 to m/s and rad/s
-        double xSpeedMPS = xSpeed * DriveConstants.kMaxSpeedMetersPerSecond;
-        double ySpeedMPS = ySpeed * DriveConstants.kMaxSpeedMetersPerSecond;
-        double rSpeedRad = rSpeed * DriveConstants.kMaxAngularSpeedRadsPerSecond;
+        double xSpeedMPS = xSpeed * maxSpeed;
+        double ySpeedMPS = ySpeed * maxSpeed;
+        double rSpeedRad = rSpeed * maxRot;
 
         // Slew rate limit in physical units (after slow mode, so toggling it ramps smoothly)
         if (!DriveConstants.kUseSetpointGenerator) {
