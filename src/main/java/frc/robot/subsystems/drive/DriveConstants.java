@@ -50,8 +50,8 @@ public final class DriveConstants {
   // ------------------------------------------------------------
   public static final Pose2d kBlueSeedPose = new Pose2d(2.0, FieldConstants.kFieldWidthMeters / 2.0, Rotation2d.kZero);
   public static final Pose2d kRedSeedPose = FlippingUtil.flipFieldPose(kBlueSeedPose);
-  public static final double kStartPoseTranslationToleranceMeters = Units.inchesToMeters(0.5);
-  public static final double kStartPoseRotationToleranceDegrees = 0.5;
+  public static final double kStartPoseTranslationToleranceMeters = Units.inchesToMeters(2.0);
+  public static final double kStartPoseRotationToleranceDegrees = 2.0;
 
   // ------------------------------------------------------------
   // Drift detection constants

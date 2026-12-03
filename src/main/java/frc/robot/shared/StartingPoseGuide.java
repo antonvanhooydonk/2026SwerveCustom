@@ -1,8 +1,10 @@
 package frc.robot.shared;
 
+import java.util.List;
 import java.util.function.Supplier;
 
 import com.pathplanner.lib.commands.PathPlannerAuto;
+import com.pathplanner.lib.path.PathPlannerPath;
 import com.pathplanner.lib.util.FlippingUtil;
 
 import edu.wpi.first.math.geometry.Pose2d;
@@ -49,15 +51,22 @@ public class StartingPoseGuide {
     // Load & cache the starting pose only when the selection changes
     if (!autoName.equals(lastAutoName)) {
       lastAutoName = autoName;
+      cachedStartingPose = null;
       try {
-        // Starting pose is always relative to a blue alliance origin
-        cachedStartingPose = new PathPlannerAuto(autoName).getStartingPose();
-        SmartDashboard.putString("Auto Align/Status", "Ready");
+        // Reads only the auto's JSON; builds no commands. Pose is relative to a blue origin.
+        List<PathPlannerPath> paths = PathPlannerAuto.getPathGroupFromAutoFile(autoName);
+        if (!paths.isEmpty()) {
+          cachedStartingPose = paths.get(0).getStartingHolonomicPose().orElse(null);
+        }
       } catch (Exception ex) {
-        cachedStartingPose = null;
-        SmartDashboard.putString("Auto Align/Status", "Couldn't load starting pose for \"" + autoName + "\"");
+        SmartDashboard.putString("Auto Align/Status", "Couldn't load \"" + autoName + "\"");
         return;
       }
+
+      SmartDashboard.putString(
+        "Auto Align/Status",
+        cachedStartingPose == null ? "Auto has no starting pose" : "Ready"
+      );
     }
     if (cachedStartingPose == null) {
       return;
@@ -87,6 +96,6 @@ public class StartingPoseGuide {
 
     // Visual "you are here" (robot) vs "target" on its own field widget
     field.setRobotPose(currentPose);
-    field.getObject("Auto Align/Target").setPose(targetPose);
+    field.getObject("Target").setPose(targetPose);
   }
 }
