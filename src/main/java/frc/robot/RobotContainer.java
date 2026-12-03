@@ -40,15 +40,15 @@ public class RobotContainer {
   private final CommandXboxController driverXbox = new CommandXboxController(USBConstants.kDriverPort);
    
   // Subsystems
-  private final ClimberSubsystem climberSubsystem = new ClimberSubsystem();
+  // private final ClimberSubsystem climberSubsystem = new ClimberSubsystem();
   private final DriveSubsystem driveSubsystem = new DriveSubsystem();
-  private final ElevatorSubsystem elevatorSubsystem = new ElevatorSubsystem();
-  private final FeederSubsystem feederSubsystem = new FeederSubsystem();
-  private final FlywheelSubsystem flywheelSubsystem = new FlywheelSubsystem();
-  private final IntakeSubsystem intakeSubsystem = new IntakeSubsystem();
+  // private final ElevatorSubsystem elevatorSubsystem = new ElevatorSubsystem();
+  // private final FeederSubsystem feederSubsystem = new FeederSubsystem();
+  // private final FlywheelSubsystem flywheelSubsystem = new FlywheelSubsystem();
+  // private final IntakeSubsystem intakeSubsystem = new IntakeSubsystem();
   private final LEDSubsystem ledSubsystem = new LEDSubsystem();
   private final RumbleSubsystem rumbleSubsystem = new RumbleSubsystem(driverXbox);
-  private final TurretSubsystem turretSubsystem = new TurretSubsystem();
+  // private final TurretSubsystem turretSubsystem = new TurretSubsystem();
   private final VisionSubsystem visionSubsystem = new VisionSubsystem(
     driveSubsystem::addVisionMeasurement, 
     driveSubsystem::getSimTruthPose
@@ -56,12 +56,12 @@ public class RobotContainer {
  
   // Coordination command factories
   private final Feedback feedback = new Feedback(ledSubsystem, rumbleSubsystem);
-  private final Scoring scoring = new Scoring(
-    driveSubsystem,
-    feederSubsystem, 
-    flywheelSubsystem,
-    turretSubsystem
-  );
+  // private final Scoring scoring = new Scoring(
+  //   driveSubsystem,
+  //   feederSubsystem, 
+  //   flywheelSubsystem,
+  //   turretSubsystem
+  // );
 
   // Auto choosers
   // NOTE: choosers hold plain values (delay seconds / PathPlanner auto names), NOT Command
@@ -179,9 +179,9 @@ public class RobotContainer {
       .and(driverXbox.leftBumper())
       .and(driverXbox.rightBumper())
       .onTrue(Commands.parallel(
-        climberSubsystem.setHomePositionCommand(),
-        elevatorSubsystem.setHomePositionCommand(),
-        turretSubsystem.setHomePositionCommand()
+        // climberSubsystem.setHomePositionCommand(),
+        // elevatorSubsystem.setHomePositionCommand(),
+        // turretSubsystem.setHomePositionCommand()
       ));
 
     // toggles the drive brake mode: brake vs coast
@@ -203,8 +203,8 @@ public class RobotContainer {
       .onTrue(driveSubsystem.setSlowModeCommand(true))
       .onFalse(driveSubsystem.setSlowModeCommand(false));
     RobotModeTriggers.teleop().and(driverXbox.leftBumper()).onTrue(Commands.none());
-    RobotModeTriggers.teleop().and(driverXbox.rightTrigger()).whileTrue(scoring.passCommand());
-    RobotModeTriggers.teleop().and(driverXbox.rightBumper()).whileTrue(scoring.scoreCommand());
+    // RobotModeTriggers.teleop().and(driverXbox.rightTrigger()).whileTrue(scoring.passCommand());
+    // RobotModeTriggers.teleop().and(driverXbox.rightBumper()).whileTrue(scoring.scoreCommand());
     RobotModeTriggers.teleop().and(driverXbox.povUp()).onTrue(Commands.none());
     RobotModeTriggers.teleop().and(driverXbox.povRight()).onTrue(Commands.none());
     RobotModeTriggers.teleop().and(driverXbox.povDown()).onTrue(Commands.none());
@@ -221,25 +221,25 @@ public class RobotContainer {
    * Use this to configure triggers that should respond to robot/subsystem state changes.
    */
   private void configureEventTriggers() {
-    // feedback when climber is at level one climb position
-    RobotModeTriggers.teleop()
-      .and(climberSubsystem.isAtLevelOneClimbPositionTrigger)
-      .onTrue(feedback.infoCommand());
+    // // feedback when climber is at level one climb position
+    // RobotModeTriggers.teleop()
+    //   .and(climberSubsystem.isAtLevelOneClimbPositionTrigger)
+    //   .onTrue(feedback.infoCommand());
 
-    // feedback when climber is at level two climb position
-    RobotModeTriggers.teleop()
-      .and(climberSubsystem.isAtLevelTwoClimbPositionTrigger)
-      .onTrue(feedback.infoCommand());
+    // // feedback when climber is at level two climb position
+    // RobotModeTriggers.teleop()
+    //   .and(climberSubsystem.isAtLevelTwoClimbPositionTrigger)
+    //   .onTrue(feedback.infoCommand());
 
-    // feedback when climber is at lower limit position
-    RobotModeTriggers.teleop()
-      .and(climberSubsystem.isAtLowerLimitTrigger)
-      .onTrue(feedback.warningCommand());
+    // // feedback when climber is at lower limit position
+    // RobotModeTriggers.teleop()
+    //   .and(climberSubsystem.isAtLowerLimitTrigger)
+    //   .onTrue(feedback.warningCommand());
 
-    // feedback when climber is at upper limit position
-    RobotModeTriggers.teleop()
-      .and(climberSubsystem.isAtUpperLimitTrigger)
-      .onTrue(feedback.warningCommand());
+    // // feedback when climber is at upper limit position
+    // RobotModeTriggers.teleop()
+    //   .and(climberSubsystem.isAtUpperLimitTrigger)
+    //   .onTrue(feedback.warningCommand());
   }
 
   /**
@@ -283,13 +283,13 @@ public class RobotContainer {
     // Initialze subsystems
     ledSubsystem.autonomousInit();
     rumbleSubsystem.autonomousInit();
-    climberSubsystem.autonomousInit();
+    // climberSubsystem.autonomousInit();
     driveSubsystem.autonomousInit();
-    elevatorSubsystem.autonomousInit();
-    feederSubsystem.autonomousInit();
-    flywheelSubsystem.autonomousInit();
-    intakeSubsystem.autonomousInit();
-    turretSubsystem.autonomousInit();
+    // elevatorSubsystem.autonomousInit();
+    // feederSubsystem.autonomousInit();
+    // flywheelSubsystem.autonomousInit();
+    // intakeSubsystem.autonomousInit();
+    // turretSubsystem.autonomousInit();
   }
 
   /**
@@ -306,25 +306,25 @@ public class RobotContainer {
     if (!wasInAuto) {
       ledSubsystem.autonomousInit();
       rumbleSubsystem.autonomousInit();
-      climberSubsystem.autonomousInit();
+      // climberSubsystem.autonomousInit();
       driveSubsystem.autonomousInit();
-      elevatorSubsystem.autonomousInit();
-      feederSubsystem.autonomousInit();
-      flywheelSubsystem.autonomousInit();
-      intakeSubsystem.autonomousInit();
-      turretSubsystem.autonomousInit();
+      // elevatorSubsystem.autonomousInit();
+      // feederSubsystem.autonomousInit();
+      // flywheelSubsystem.autonomousInit();
+      // intakeSubsystem.autonomousInit();
+      // turretSubsystem.autonomousInit();
     }
 
     // Initialize subsystems
     ledSubsystem.teleopInit();
     rumbleSubsystem.teleopInit();
-    climberSubsystem.teleopInit();
+    // climberSubsystem.teleopInit();
     driveSubsystem.teleopInit();
-    elevatorSubsystem.teleopInit();
-    feederSubsystem.teleopInit();
-    flywheelSubsystem.teleopInit();
-    intakeSubsystem.teleopInit();
-    turretSubsystem.teleopInit();
+    // elevatorSubsystem.teleopInit();
+    // feederSubsystem.teleopInit();
+    // flywheelSubsystem.teleopInit();
+    // intakeSubsystem.teleopInit();
+    // turretSubsystem.teleopInit();
   }
 
   /**
@@ -340,13 +340,13 @@ public class RobotContainer {
       // Clean up subsystems
       ledSubsystem.postMatch();
       rumbleSubsystem.postMatch();
-      climberSubsystem.postMatch();
+      // climberSubsystem.postMatch();
       driveSubsystem.postMatch();
-      elevatorSubsystem.postMatch();
-      feederSubsystem.postMatch();
-      flywheelSubsystem.postMatch();
-      intakeSubsystem.postMatch();
-      turretSubsystem.postMatch();
+      // elevatorSubsystem.postMatch();
+      // feederSubsystem.postMatch();
+      // flywheelSubsystem.postMatch();
+      // intakeSubsystem.postMatch();
+      // turretSubsystem.postMatch();
     }
   }
 
