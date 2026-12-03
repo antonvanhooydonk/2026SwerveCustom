@@ -324,8 +324,8 @@ public class DriveModule implements Sendable {
     );
     cachedState.angle = currentAngle;
 
-    // The position sample is a few ms old by the time we read it, so project it
-    // forward to "now" using the velocity signal.
+    // The position sample is a few ms old by the time we read it, 
+    // so project it forward to "now" using the velocity signal.
     double compensatedRotations = BaseStatusSignal
       .getLatencyCompensatedValue(drivePosition, driveVelocity)
       .in(Rotations);
