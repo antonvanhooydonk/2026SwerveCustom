@@ -151,8 +151,8 @@ public final class DriveConstants {
   // ------------------------------------------------------------
   public static final double kStagingDistanceMeters = 0.75;
   public static final double kStagingEndVelocityMPS = 0.03;
-  public static final double kAlignTranslationToleranceMeters = 0.025;
-  public static final double kAlignRotationToleranceRadians = Units.degreesToRadians(2.0);
+  public static final double kAlignTranslationToleranceMeters = 0.05;
+  public static final double kAlignRotationToleranceRadians = Units.degreesToRadians(3.0);
   public static final double kAlignTimeoutSeconds = 6.0;
 
   // Fast open field travel when approaching 

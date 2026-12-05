@@ -20,6 +20,7 @@ import java.util.function.Supplier;
 
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.hardware.TalonFX;
+
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.config.PIDConstants;
 import com.pathplanner.lib.controllers.PPHolonomicDriveController;
@@ -27,6 +28,7 @@ import com.pathplanner.lib.path.PathPlannerPath;
 import com.pathplanner.lib.util.DriveFeedforwards;
 import com.pathplanner.lib.util.swerve.SwerveSetpoint;
 import com.pathplanner.lib.util.swerve.SwerveSetpointGenerator;
+
 import com.revrobotics.spark.SparkMax;
 
 import edu.wpi.first.math.MathUtil;
@@ -126,6 +128,7 @@ public class DriveSubsystem extends SubsystemBase {
   private ChassisSpeeds robotRelativeSpeeds = new ChassisSpeeds();
   private ChassisSpeeds fieldRelativeSpeeds = new ChassisSpeeds();
   private Rotation2d odometryAngle;
+  private boolean gyroWasReady;
   private SwerveModulePosition[] lastPositions;
 
   // Alliance that the pose heading was last seeded for (empty = not seeded yet)
@@ -249,6 +252,7 @@ public class DriveSubsystem extends SubsystemBase {
 
     // Cache the initial odometry angle and module positions
     odometryAngle = gyro.getAngle();
+    gyroWasReady = gyro.isReady();
     lastPositions = getModulePositions();
 
     // Initialize swerve drive kinematics
@@ -603,13 +607,28 @@ public class DriveSubsystem extends SubsystemBase {
    * @return The updated odometry angle as a Rotation2d
    */
   private Rotation2d updateOdometryAngle(SwerveModulePosition[] positions) {
-    if (gyro.isReady()) {
-      odometryAngle = gyro.getAngle();
-    } 
-    else {
+    boolean ready = gyro.isReady();
+
+    if (ready) {
+      Rotation2d gyroAngle = gyro.getAngle();
+
+      // The gyro just came back (boot calibration finished, or it dropped out and returned).
+      // Its yaw may have reset to zero, which the estimator would treat as real rotation.
+      // Rebuild the estimator around the new gyro angle but keep the pose we already had,
+      // so heading stays continuous with what the wheels were tracking.
+      if (!gyroWasReady) {
+        poseEstimator.resetPosition(gyroAngle, positions, getPose());
+        Utils.logWarning("Gyro recovered: pose re-anchored to the current heading estimate");
+      }
+
+      odometryAngle = gyroAngle;
+    } else {
+      // Gyro lost: integrate rotation from the wheels
       Twist2d twist = kinematics.toTwist2d(lastPositions, positions);
       odometryAngle = odometryAngle.plus(Rotation2d.fromRadians(twist.dtheta));
     }
+
+    gyroWasReady = ready;
     lastPositions = getModulePositions();
     return odometryAngle;
   }
@@ -722,6 +741,17 @@ public class DriveSubsystem extends SubsystemBase {
    */
   private double distanceTo(Pose2d targetPose) {
     return getPose().getTranslation().getDistance(targetPose.getTranslation());
+  }
+
+  /**
+   * Checks if the robot is at a target pose within a certain tolerance.
+   * @param target The target pose to check against
+   * @return True if the robot is within the tolerance of the target pose, false otherwise
+   */
+  private boolean isAtPose(Pose2d target) {
+    Pose2d pose = getPose();
+    return pose.getTranslation().getDistance(target.getTranslation()) <= DriveConstants.kAlignTranslationToleranceMeters
+      && Math.abs(pose.getRotation().minus(target.getRotation()).getRadians()) <= DriveConstants.kAlignRotationToleranceRadians;
   }
 
   // ---------------------------------------------------------------------------------------
@@ -1119,12 +1149,13 @@ public class DriveSubsystem extends SubsystemBase {
         targetPose, 
         DriveConstants.kPrecisionConstraints, 
         0.0
-      );
+      ).until(() -> isAtPose(targetPose));
 
       // Chain the staging and precise commands together with a timeout
       return stagingCommand
         .andThen(preciseCommand)
         .withTimeout(DriveConstants.kAlignTimeoutSeconds)
+        .finallyDo(interrupted -> { if (!isAtPose(targetPose)) Utils.logWarning("Align missed target"); })
         .withName("Drive_PathfindToPose");
     }, Set.of(this));
   }
