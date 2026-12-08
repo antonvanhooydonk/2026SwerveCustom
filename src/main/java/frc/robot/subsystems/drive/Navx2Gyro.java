@@ -30,14 +30,14 @@ public class Navx2Gyro implements Sendable {
 
   private static final double kCalibrationTimeoutSeconds = 20.0;
 
-  private final double bootTimeSeconds = Timer.getFPGATimestamp();
+  private double calibrationStartSeconds = Timer.getFPGATimestamp();
+  private boolean wasCalibrating = false;
   private boolean calibrationReported = false;
   private boolean calibrationTimedOut = false;
   
   private final Alert disconnectedAlert = new Alert("NavX gyro disconnected! Heading is unreliable.", AlertType.kError);
   private final Alert calibrationAlert = new Alert("NavX calibration timed out at boot. Heading may be bad.", AlertType.kError);
-  private final Alert magAlert = new Alert("NavX magnetometer not calibrated.", AlertType.kWarning);
-  
+ 
   // Simulated heading (CCW positive). Only used when running in simulation, since the
   // real AHRS has no physical robot to measure there.
   private Rotation2d simAngle = Rotation2d.kZero;
@@ -83,23 +83,26 @@ public class Navx2Gyro implements Sendable {
     // returns only after kStableSeconds of continuous good data
     stable = stableDebouncer.calculate(!disconnected && !calibrating);
 
+    // A new calibration run (first boot, or a NavX reboot mid-match) restarts the clock
+    // and clears the report flag so the result gets reported again
+    if (calibrating && !wasCalibrating) {
+      calibrationStartSeconds = Timer.getFPGATimestamp();
+      calibrationReported = false;
+    }
+    wasCalibrating = calibrating;
+
     // Report calibration result once, whenever it actually finishes
     if (connected && !calibrating && !calibrationReported) {
       calibrationReported = true;
       calibrationTimedOut = false;
-      if (gyro.isMagnetometerCalibrated()) {
-        Utils.logInfo("Gyro calibration completed successfully.");
-      } else {
-        magAlert.set(true);
-        Utils.logError("Gyro calibration complete. Magnetometer not calibrated!");
-      }
+      Utils.logInfo("Gyro calibration completed successfully.");
     }
 
     // Flag (once) if calibration is taking too long, but keep waiting
     if (
-      calibrating && 
-      !calibrationTimedOut && 
-      Timer.getFPGATimestamp() - bootTimeSeconds > kCalibrationTimeoutSeconds
+      calibrating &&
+      !calibrationTimedOut &&
+      Timer.getFPGATimestamp() - calibrationStartSeconds > kCalibrationTimeoutSeconds
     ) {
       calibrationTimedOut = true;
       Utils.logError("Gyro calibration timed out!");
@@ -131,8 +134,9 @@ public class Navx2Gyro implements Sendable {
 
   /**
    * True when the gyro has been connected and calibrated continuously for a short time.
-   * Drops immediately when the gyro is lost. Use this to decide whether to trust the
-   * heading for field-relative driving, and isReady() for the odometry angle itself.
+   * Goes false once a loss has lasted the disconnect debounce (0.25 s) or calibration starts,
+   * and returns after kStableSeconds of continuous good data. Use this to decide whether to
+   * trust the heading for field-relative driving, and isReady() for the odometry angle itself.
    */
   public boolean isStable() {
     return RobotBase.isSimulation() || stable;
@@ -179,14 +183,6 @@ public class Navx2Gyro implements Sendable {
       return simAngle.getDegrees();
     }
     return -gyro.getYaw();
-  }
-
-  /**
-   * Resets the gyro to zero and clears internal offset.
-   */
-  public void reset() {
-    simAngle = Rotation2d.kZero;
-    gyro.reset();
   }
 
   /**

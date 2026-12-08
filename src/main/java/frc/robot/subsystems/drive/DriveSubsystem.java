@@ -103,6 +103,7 @@ public class DriveSubsystem extends SubsystemBase {
   // perfectly without slip, so this is the robot's "true" pose. Compare it against the pose 
   // estimator to see how much vision corrections are moving you, or feed it to a vision sim.
   private SwerveDriveOdometry simTruthOdometry;
+  private final SwerveModuleState[] simStates = new SwerveModuleState[4];
 
   // Cached zero feedforward for when the input speeds are invalid or feedforwards are unusable
   private static final DriveFeedforwards kZeroFeedforwards = DriveFeedforwards.zeros(4);
@@ -341,15 +342,16 @@ public class DriveSubsystem extends SubsystemBase {
 
   @Override
   public void simulationPeriodic() {
-    // Advance every module's motor/wheel physics. The real controllers (TalonFX velocity 
-    // loop, SparkMax position loop) have already issued their commands in periodic()/commands.
-    for (var module : modules) {
-      module.simulationPeriodic(DriveConstants.kPeriodicTimeSeconds);
+    // Advance every module's motor/wheel physics, then read the results back immediately
+    for (int i = 0; i < 4; i++) {
+      modules[i].simulationPeriodic(DriveConstants.kPeriodicTimeSeconds);
+      simStates[i] = modules[i].getSimulatedState();
     }
 
-    // There is no real gyro in simulation, so derive the robot's rotation from how fast the 
-    // simulated wheels are actually moving, and integrate it into the simulated heading.
-    gyro.simulate(getRobotRelativeSpeeds().omegaRadiansPerSecond, DriveConstants.kPeriodicTimeSeconds);
+    // Derive rotation from this loop's updated wheel states rather than the cached
+    // robotRelativeSpeeds, which were computed before the physics step.
+    double omega = kinematics.toChassisSpeeds(simStates).omegaRadiansPerSecond;
+    gyro.simulate(omega, DriveConstants.kPeriodicTimeSeconds);
   }
 
   /**

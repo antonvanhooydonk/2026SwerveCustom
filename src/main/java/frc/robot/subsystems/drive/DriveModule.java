@@ -396,6 +396,17 @@ public class DriveModule implements Sendable {
   }
 
   /**
+   * SIMULATION ONLY: Gets this module's state straight from the physics models,
+   * bypassing the cached state that periodic() refreshed before this loop's physics ran.
+   */
+  public SwerveModuleState getSimulatedState() {
+    return new SwerveModuleState(
+      driveWheelSim.getAngularVelocityRadPerSec() * DriveConstants.kWheelRadiusMeters,
+      Rotation2d.fromRadians(steerAssemblySim.getAngularPositionRad())
+    );
+  }
+
+  /**
    * Resets the steer encoder to the absolute encoder if they disagree for 0.2 s.
    * Small errors are only trusted when the module is stationary. Large errors are 
    * fixed even while driving, since a wheel that far off is worse than a brief correction.
