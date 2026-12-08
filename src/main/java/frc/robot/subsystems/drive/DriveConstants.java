@@ -93,7 +93,7 @@ public final class DriveConstants {
   // Physical constants - adjust these to robot each year
   // ------------------------------------------------------------
   public static final double kTrackWidthMeters = Units.inchesToMeters(23); // distance between left and right wheels
-  public static final double kWheelBaseMeters = Units.inchesToMeters(23); // distance between front and back wheels
+  public static final double kTrackLengthMeters = Units.inchesToMeters(23); // distance between front and back wheels
   public static final double kWheelDiameterMeters = Units.inchesToMeters(4.0);
   public static final double kWheelRadiusMeters = kWheelDiameterMeters / 2.0;
   public static final double kWheelCircumference = kWheelDiameterMeters * Math.PI;
@@ -101,7 +101,7 @@ public final class DriveConstants {
   public static final double kSteerGearRatio = 21.4285714286; // Steering gear ratio
   public static final double kWheelCOF = 1.19; // could try 1.0 to 1.3, coefficient of friction of wheel on carpet
   public static final double kRobotMassKg = Units.lbsToKilograms(134);
-  public static final double kRobotMOI = (1.0 / 12.0) * kRobotMassKg * ((kTrackWidthMeters * kTrackWidthMeters) + (kWheelBaseMeters * kWheelBaseMeters)); // kg m^2, moment of inertia about center of robot
+  public static final double kRobotMOI = (1.0 / 12.0) * kRobotMassKg * ((kTrackWidthMeters * kTrackWidthMeters) + (kTrackLengthMeters * kTrackLengthMeters)); // kg m^2, moment of inertia about center of robot
   public static final double kMaxDriveVelocityAt12VoltsMPS = Units.feetToMeters(15.5); // MK4i L2 Kraken non-FOC With 14t pinion (https://www.swervedrivespecialties.com/products/mk4i-swerve-module?variant=47316033798445)
   public static final double kSteerMaxAngularSpeedRadsPerSecond = Units.rotationsToRadians(3.0); // steering motor max rotational speed (not the same as robot rotational speed)
   public static final double kDriveMotorKT = 0.0194; // Torque constant of the drive motor (Nm/A)
@@ -117,10 +117,10 @@ public final class DriveConstants {
   // Define the module translations from the robot's center
   // See: https://docs.wpilib.org/en/stable/docs/software/basic-programming/coordinate-system.html#coordinate-system
   public static final Translation2d[] kSwerveModuleTranslations = new Translation2d[] {
-    new Translation2d(Units.inchesToMeters(11.5), Units.inchesToMeters(11.5)), // FL
-    new Translation2d(Units.inchesToMeters(11.5), Units.inchesToMeters(-11.5)),       // FR
-    new Translation2d(Units.inchesToMeters(-11.5), Units.inchesToMeters(11.5)),       // BL
-    new Translation2d(Units.inchesToMeters(-11.5), Units.inchesToMeters(-11.5))              // BR
+    new Translation2d(Units.inchesToMeters(kTrackWidthMeters / 2), Units.inchesToMeters(kTrackLengthMeters / 2)),   // FL
+    new Translation2d(Units.inchesToMeters(kTrackWidthMeters / 2), Units.inchesToMeters(-kTrackLengthMeters / 2)),  // FR
+    new Translation2d(Units.inchesToMeters(-kTrackWidthMeters / 2), Units.inchesToMeters(kTrackLengthMeters / 2)),  // BL
+    new Translation2d(Units.inchesToMeters(-kTrackWidthMeters / 2), Units.inchesToMeters(-kTrackLengthMeters / 2))  // BR
   };
 
   // ------------------------------------------------------------
