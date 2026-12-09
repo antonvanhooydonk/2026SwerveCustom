@@ -262,11 +262,11 @@ public class DriveSubsystem extends SubsystemBase {
     // Initialize pose estimator for vision integration
     poseEstimator = new SwerveDrivePoseEstimator(
       kinematics,                               // The kinematics object
-      gyro.getAngle(),                          // The current gyro angle
+      odometryAngle,                            // The current gyro angle
       getModulePositions(),                     // The current module positions
-      new Pose2d(),                             // Will be updated by auto and vision      
+      getSeedPose(),                            // Will be updated by auto and vision      
       VecBuilder.fill(0.1, 0.1, 0.1),  // State std devs (x, y, heading)
-      VecBuilder.fill(0.9, 0.9, 0.9)   // Vision std devs (increase these if vision is jumpy)
+      VecBuilder.fill(0.9, 0.9, 1e6)   // Vision std devs (increase these if vision is jumpy)
     );
 
     // Initialize the swerve setpoint generator
@@ -650,7 +650,7 @@ public class DriveSubsystem extends SubsystemBase {
    * This is used to seed the pose estimator at the start of a match if no vision is available.
    * @return The default starting Pose2d
    */
-  private Pose2d getSeedPose() {    
+  private Pose2d getSeedPose() {
     return Utils.isRedAlliance() ? DriveConstants.kRedSeedPose : DriveConstants.kBlueSeedPose;
   }
 
