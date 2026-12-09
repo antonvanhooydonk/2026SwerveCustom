@@ -201,7 +201,7 @@ public class Navx2Gyro implements Sendable {
   @Override
   public void initSendable(SendableBuilder builder) {
     builder.setSmartDashboardType("Gyro");
-    builder.addDoubleProperty("Angle (degs)", () -> getAngle().getDegrees(), null);
+    builder.addDoubleProperty("Value", () -> getAngle().getDegrees(), null);
     builder.addDoubleProperty("Roll (degs)", this::getRoll, null);
     builder.addDoubleProperty("Pitch (degs)", this::getPitch, null);
     builder.addDoubleProperty("Yaw (degs)", this::getYaw, null);

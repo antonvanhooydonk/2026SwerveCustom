@@ -9,10 +9,10 @@
         "containers": [
           {
             "title": "Field",
-            "x": 350.0,
+            "x": 625.0,
             "y": 0.0,
-            "width": 1000.0,
-            "height": 450.0,
+            "width": 725.0,
+            "height": 275.0,
             "type": "Field",
             "properties": {
               "topic": "/SmartDashboard/Drive/Field",
@@ -29,19 +29,6 @@
             }
           },
           {
-            "title": "Distance To Hub (m)",
-            "x": 950.0,
-            "y": 450.0,
-            "width": 250.0,
-            "height": 125.0,
-            "type": "Large Text Display",
-            "properties": {
-              "topic": "/SmartDashboard/Drive/Differential/Dist To Hub (m)",
-              "period": 0.06,
-              "data_type": "double"
-            }
-          },
-          {
             "title": "Best Target ID",
             "x": 175.0,
             "y": 325.0,
@@ -55,23 +42,6 @@
             }
           },
           {
-            "title": "Joystick Inverted",
-            "x": 1200.0,
-            "y": 450.0,
-            "width": 150.0,
-            "height": 125.0,
-            "type": "Boolean Box",
-            "properties": {
-              "topic": "/SmartDashboard/Drive/Differential/Inverted",
-              "period": 0.06,
-              "data_type": "boolean",
-              "true_color": 4283215696,
-              "false_color": 4289374890,
-              "true_icon": "None",
-              "false_icon": "None"
-            }
-          },
-          {
             "title": "Total Targets",
             "x": 0.0,
             "y": 325.0,
@@ -82,70 +52,6 @@
               "topic": "/SmartDashboard/Vision/Total Targets",
               "period": 0.06,
               "data_type": "double"
-            }
-          },
-          {
-            "title": "Climber (degrees)",
-            "x": 800.0,
-            "y": 450.0,
-            "width": 150.0,
-            "height": 125.0,
-            "type": "Large Text Display",
-            "properties": {
-              "topic": "/SmartDashboard/Climber/Position (degrees)",
-              "period": 0.06,
-              "data_type": "double"
-            }
-          },
-          {
-            "title": "Climber At Home",
-            "x": 350.0,
-            "y": 450.0,
-            "width": 150.0,
-            "height": 125.0,
-            "type": "Boolean Box",
-            "properties": {
-              "topic": "/SmartDashboard/Climber/At Home Position",
-              "period": 0.06,
-              "data_type": "boolean",
-              "true_color": 4283215696,
-              "false_color": 4289374890,
-              "true_icon": "None",
-              "false_icon": "None"
-            }
-          },
-          {
-            "title": "At Lower Limit",
-            "x": 650.0,
-            "y": 450.0,
-            "width": 150.0,
-            "height": 125.0,
-            "type": "Boolean Box",
-            "properties": {
-              "topic": "/SmartDashboard/Climber/At Lower Limit",
-              "period": 0.06,
-              "data_type": "boolean",
-              "true_color": 4283215696,
-              "false_color": 4289374890,
-              "true_icon": "None",
-              "false_icon": "None"
-            }
-          },
-          {
-            "title": "At Upper Limit",
-            "x": 500.0,
-            "y": 450.0,
-            "width": 150.0,
-            "height": 125.0,
-            "type": "Boolean Box",
-            "properties": {
-              "topic": "/SmartDashboard/Climber/At Upper Limit",
-              "period": 0.06,
-              "data_type": "boolean",
-              "true_color": 4283215696,
-              "false_color": 4289374890,
-              "true_icon": "None",
-              "false_icon": "None"
             }
           },
           {
@@ -163,6 +69,61 @@
               "red_start_time": 20,
               "yellow_start_time": 30
             }
+          },
+          {
+            "title": "Rejected Vision Count",
+            "x": 0.0,
+            "y": 25.0,
+            "width": 150.0,
+            "height": 150.0,
+            "type": "Text Display",
+            "properties": {
+              "topic": "/SmartDashboard/Drive/Rejected Vision Count",
+              "period": 0.06,
+              "data_type": "double",
+              "show_submit_button": true
+            }
+          },
+          {
+            "title": "Blur Rejected Vision Count",
+            "x": 150.0,
+            "y": 25.0,
+            "width": 150.0,
+            "height": 150.0,
+            "type": "Text Display",
+            "properties": {
+              "topic": "/SmartDashboard/Drive/Blur Rejected Vision Count",
+              "period": 0.06,
+              "data_type": "double",
+              "show_submit_button": true
+            }
+          },
+          {
+            "title": "Accepted Vision Count",
+            "x": 0.0,
+            "y": 175.0,
+            "width": 150.0,
+            "height": 150.0,
+            "type": "Text Display",
+            "properties": {
+              "topic": "/SmartDashboard/Drive/Accepted Vision Count",
+              "period": 0.06,
+              "data_type": "double",
+              "show_submit_button": true
+            }
+          },
+          {
+            "title": "Gyro",
+            "x": 350.0,
+            "y": 325.0,
+            "width": 300.0,
+            "height": 300.0,
+            "type": "Gyro",
+            "properties": {
+              "topic": "/SmartDashboard/Drive/Gyro",
+              "period": 0.06,
+              "counter_clockwise_positive": true
+            }
           }
         ]
       }
@@ -174,9 +135,9 @@
         "containers": [
           {
             "title": "Starting Position Alignment",
-            "x": 0.0,
+            "x": 450.0,
             "y": 125.0,
-            "width": 1350.0,
+            "width": 900.0,
             "height": 500.0,
             "type": "Field",
             "properties": {
@@ -246,208 +207,30 @@
               "period": 0.06,
               "sort_options": false
             }
-          }
-        ]
-      }
-    },
-    {
-      "name": "Testing / Tuning",
-      "grid_layout": {
-        "layouts": [
+          },
           {
-            "title": "Climber",
-            "x": 0.0,
-            "y": 0.0,
-            "width": 325.0,
-            "height": 600.0,
-            "type": "List Layout",
-            "properties": {
-              "label_position": "TOP"
-            },
-            "children": [
-              {
-                "title": "At Home Position",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 150.0,
-                "height": 150.0,
-                "type": "Boolean Box",
-                "properties": {
-                  "topic": "/SmartDashboard/Climber/At Home Position",
-                  "period": 0.06,
-                  "data_type": "boolean",
-                  "true_color": 4283215696,
-                  "false_color": 4294198070,
-                  "true_icon": "None",
-                  "false_icon": "None"
-                }
-              },
-              {
-                "title": "At Lower Limit",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 150.0,
-                "height": 150.0,
-                "type": "Boolean Box",
-                "properties": {
-                  "topic": "/SmartDashboard/Climber/At Lower Limit",
-                  "period": 0.06,
-                  "data_type": "boolean",
-                  "true_color": 4283215696,
-                  "false_color": 4294198070,
-                  "true_icon": "None",
-                  "false_icon": "None"
-                }
-              },
-              {
-                "title": "At Upper Limit",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 150.0,
-                "height": 150.0,
-                "type": "Boolean Box",
-                "properties": {
-                  "topic": "/SmartDashboard/Climber/At Upper Limit",
-                  "period": 0.06,
-                  "data_type": "boolean",
-                  "true_color": 4283215696,
-                  "false_color": 4294198070,
-                  "true_icon": "None",
-                  "false_icon": "None"
-                }
-              },
-              {
-                "title": "Position (degrees)",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 150.0,
-                "height": 150.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/Climber/Position (degrees)",
-                  "period": 0.06,
-                  "data_type": "double",
-                  "show_submit_button": false
-                }
-              },
-              {
-                "title": "Current (A)",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 150.0,
-                "height": 150.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/Climber/Current (A)",
-                  "period": 0.06,
-                  "data_type": "double",
-                  "show_submit_button": false
-                }
-              },
-              {
-                "title": "Temperature (C)",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 150.0,
-                "height": 150.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/Climber/Temperature (C)",
-                  "period": 0.06,
-                  "data_type": "double",
-                  "show_submit_button": false
-                }
-              },
-              {
-                "title": "Stalled",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 150.0,
-                "height": 150.0,
-                "type": "Boolean Box",
-                "properties": {
-                  "topic": "/SmartDashboard/Climber/Stalled",
-                  "period": 0.06,
-                  "data_type": "boolean",
-                  "true_color": 4283215696,
-                  "false_color": 4294198070,
-                  "true_icon": "None",
-                  "false_icon": "None"
-                }
-              }
-            ]
-          }
-        ],
-        "containers": [
-          {
-            "title": "Tune Distance (meters)",
-            "x": 325.0,
-            "y": 0.0,
-            "width": 700.0,
+            "title": "Total Targets",
+            "x": 300.0,
+            "y": 125.0,
+            "width": 150.0,
             "height": 150.0,
-            "type": "Number Slider",
+            "type": "Text Display",
             "properties": {
-              "topic": "/LauncherTuning/TuneDistance",
+              "topic": "/SmartDashboard/Vision/Total Targets",
               "period": 0.06,
               "data_type": "double",
-              "min_value": 0.0,
-              "max_value": 10.0,
-              "divisions": 5,
-              "update_continuously": false
+              "show_submit_button": true
             }
           },
           {
-            "title": "Tune RPM",
-            "x": 325.0,
-            "y": 150.0,
-            "width": 700.0,
-            "height": 150.0,
-            "type": "Number Slider",
-            "properties": {
-              "topic": "/LauncherTuning/TuneRPM",
-              "period": 0.06,
-              "data_type": "double",
-              "min_value": 0.0,
-              "max_value": 6000.0,
-              "divisions": 5,
-              "update_continuously": false
-            }
-          },
-          {
-            "title": "Current Distance",
-            "x": 1025.0,
-            "y": 0.0,
-            "width": 300.0,
-            "height": 150.0,
-            "type": "Large Text Display",
-            "properties": {
-              "topic": "/LauncherTuning/CurrentDistance",
-              "period": 0.06,
-              "data_type": "double"
-            }
-          },
-          {
-            "title": "Current Target RPM",
-            "x": 1025.0,
-            "y": 150.0,
-            "width": 300.0,
-            "height": 150.0,
-            "type": "Large Text Display",
-            "properties": {
-              "topic": "/LauncherTuning/CurrentTargetRPM",
-              "period": 0.06,
-              "data_type": "double"
-            }
-          },
-          {
-            "title": "Launcher At Speed",
-            "x": 1025.0,
-            "y": 300.0,
-            "width": 300.0,
+            "title": "Has Targets",
+            "x": 150.0,
+            "y": 125.0,
+            "width": 150.0,
             "height": 150.0,
             "type": "Boolean Box",
             "properties": {
-              "topic": "/LauncherTuning/AtSpeed",
+              "topic": "/SmartDashboard/Vision/Has Targets",
               "period": 0.06,
               "data_type": "boolean",
               "true_color": 4283215696,
@@ -457,88 +240,77 @@
             }
           },
           {
-            "title": "Prin tLookup Table",
-            "x": 325.0,
-            "y": 450.0,
-            "width": 350.0,
+            "title": "Enabled",
+            "x": 0.0,
+            "y": 125.0,
+            "width": 150.0,
             "height": 150.0,
-            "type": "Command",
+            "type": "Boolean Box",
             "properties": {
-              "topic": "/SmartDashboard/Launcher/PrintLookupTable",
+              "topic": "/SmartDashboard/Vision/Enabled",
               "period": 0.06,
-              "show_type": false,
-              "maximize_button_space": true
-            }
-          },
-          {
-            "title": "Reset To Defaults",
-            "x": 675.0,
-            "y": 450.0,
-            "width": 350.0,
-            "height": 150.0,
-            "type": "Command",
-            "properties": {
-              "topic": "/SmartDashboard/Launcher/ResetToDefaults",
-              "period": 0.06,
-              "show_type": false,
-              "maximize_button_space": true
-            }
-          },
-          {
-            "title": "Save Tuning Point",
-            "x": 675.0,
-            "y": 300.0,
-            "width": 350.0,
-            "height": 150.0,
-            "type": "Command",
-            "properties": {
-              "topic": "/SmartDashboard/Launcher/SaveTuningPoint",
-              "period": 0.06,
-              "show_type": false,
-              "maximize_button_space": true
-            }
-          },
-          {
-            "title": "Test Tuned Shot",
-            "x": 325.0,
-            "y": 300.0,
-            "width": 350.0,
-            "height": 150.0,
-            "type": "Command",
-            "properties": {
-              "topic": "/SmartDashboard/Launcher/TestTunedShot",
-              "period": 0.06,
-              "show_type": false,
-              "maximize_button_space": true
+              "data_type": "boolean",
+              "true_color": 4283215696,
+              "false_color": 4294198070,
+              "true_icon": "None",
+              "false_icon": "None"
             }
           }
         ]
       }
     },
     {
-      "name": "Tab 4",
+      "name": "Swerve Setup",
       "grid_layout": {
         "layouts": [
           {
-            "title": "Auto Align",
-            "x": 0.0,
+            "title": "FL",
+            "x": 200.0,
             "y": 0.0,
-            "width": 325.0,
-            "height": 450.0,
+            "width": 250.0,
+            "height": 600.0,
             "type": "List Layout",
             "properties": {
               "label_position": "TOP"
             },
             "children": [
               {
-                "title": "In Position",
+                "title": "Angle (deg)",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 150.0,
+                "height": 150.0,
+                "type": "Text Display",
+                "properties": {
+                  "topic": "/SmartDashboard/Absolute Encoder/FL/Angle (deg)",
+                  "period": 0.06,
+                  "data_type": "double",
+                  "show_submit_button": true
+                }
+              },
+              {
+                "title": "Angle (rad)",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 150.0,
+                "height": 150.0,
+                "type": "Text Display",
+                "properties": {
+                  "topic": "/SmartDashboard/Absolute Encoder/FL/Angle (rad)",
+                  "period": 0.06,
+                  "data_type": "double",
+                  "show_submit_button": true
+                }
+              },
+              {
+                "title": "Inverted",
                 "x": 0.0,
                 "y": 0.0,
                 "width": 150.0,
                 "height": 150.0,
                 "type": "Boolean Box",
                 "properties": {
-                  "topic": "/SmartDashboard/Auto Align/In Position",
+                  "topic": "/SmartDashboard/Absolute Encoder/FL/Inverted",
                   "period": 0.06,
                   "data_type": "boolean",
                   "true_color": 4283215696,
@@ -548,45 +320,525 @@
                 }
               },
               {
-                "title": "Move",
+                "title": "Noise Count",
                 "x": 0.0,
                 "y": 0.0,
                 "width": 150.0,
                 "height": 150.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/Auto Align/Move",
+                  "topic": "/SmartDashboard/Absolute Encoder/FL/Noise Count",
                   "period": 0.06,
-                  "data_type": "string",
-                  "show_submit_button": false
+                  "data_type": "int",
+                  "show_submit_button": true
                 }
               },
               {
-                "title": "Selected Auto",
+                "title": "Position",
                 "x": 0.0,
                 "y": 0.0,
                 "width": 150.0,
                 "height": 150.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/Auto Align/Selected Auto",
+                  "topic": "/SmartDashboard/Absolute Encoder/FL/Position",
                   "period": 0.06,
-                  "data_type": "string",
-                  "show_submit_button": false
+                  "data_type": "double",
+                  "show_submit_button": true
                 }
               },
               {
-                "title": "Status",
+                "title": "Raw Angle (deg)",
                 "x": 0.0,
                 "y": 0.0,
                 "width": 150.0,
                 "height": 150.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/Auto Align/Status",
+                  "topic": "/SmartDashboard/Absolute Encoder/FL/Raw Angle (deg)",
                   "period": 0.06,
-                  "data_type": "string",
-                  "show_submit_button": false
+                  "data_type": "double",
+                  "show_submit_button": true
+                }
+              },
+              {
+                "title": "Raw Angle (rad)",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 150.0,
+                "height": 150.0,
+                "type": "Text Display",
+                "properties": {
+                  "topic": "/SmartDashboard/Absolute Encoder/FL/Raw Angle (rad)",
+                  "period": 0.06,
+                  "data_type": "double",
+                  "show_submit_button": true
+                }
+              },
+              {
+                "title": "Raw Voltage",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 150.0,
+                "height": 150.0,
+                "type": "Text Display",
+                "properties": {
+                  "topic": "/SmartDashboard/Absolute Encoder/FL/Raw Voltage",
+                  "period": 0.06,
+                  "data_type": "double",
+                  "show_submit_button": true
+                }
+              },
+              {
+                "title": "Valid",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 150.0,
+                "height": 150.0,
+                "type": "Boolean Box",
+                "properties": {
+                  "topic": "/SmartDashboard/Absolute Encoder/FL/Valid",
+                  "period": 0.06,
+                  "data_type": "boolean",
+                  "true_color": 4283215696,
+                  "false_color": 4294198070,
+                  "true_icon": "None",
+                  "false_icon": "None"
+                }
+              }
+            ]
+          },
+          {
+            "title": "FR",
+            "x": 450.0,
+            "y": 0.0,
+            "width": 250.0,
+            "height": 600.0,
+            "type": "List Layout",
+            "properties": {
+              "label_position": "TOP"
+            },
+            "children": [
+              {
+                "title": "Angle (deg)",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 150.0,
+                "height": 150.0,
+                "type": "Text Display",
+                "properties": {
+                  "topic": "/SmartDashboard/Absolute Encoder/FR/Angle (deg)",
+                  "period": 0.06,
+                  "data_type": "double",
+                  "show_submit_button": true
+                }
+              },
+              {
+                "title": "Angle (rad)",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 150.0,
+                "height": 150.0,
+                "type": "Text Display",
+                "properties": {
+                  "topic": "/SmartDashboard/Absolute Encoder/FR/Angle (rad)",
+                  "period": 0.06,
+                  "data_type": "double",
+                  "show_submit_button": true
+                }
+              },
+              {
+                "title": "Inverted",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 150.0,
+                "height": 150.0,
+                "type": "Boolean Box",
+                "properties": {
+                  "topic": "/SmartDashboard/Absolute Encoder/FR/Inverted",
+                  "period": 0.06,
+                  "data_type": "boolean",
+                  "true_color": 4283215696,
+                  "false_color": 4294198070,
+                  "true_icon": "None",
+                  "false_icon": "None"
+                }
+              },
+              {
+                "title": "Noise Count",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 150.0,
+                "height": 150.0,
+                "type": "Text Display",
+                "properties": {
+                  "topic": "/SmartDashboard/Absolute Encoder/FR/Noise Count",
+                  "period": 0.06,
+                  "data_type": "int",
+                  "show_submit_button": true
+                }
+              },
+              {
+                "title": "Position",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 150.0,
+                "height": 150.0,
+                "type": "Text Display",
+                "properties": {
+                  "topic": "/SmartDashboard/Absolute Encoder/FR/Position",
+                  "period": 0.06,
+                  "data_type": "double",
+                  "show_submit_button": true
+                }
+              },
+              {
+                "title": "Raw Angle (deg)",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 150.0,
+                "height": 150.0,
+                "type": "Text Display",
+                "properties": {
+                  "topic": "/SmartDashboard/Absolute Encoder/FR/Raw Angle (deg)",
+                  "period": 0.06,
+                  "data_type": "double",
+                  "show_submit_button": true
+                }
+              },
+              {
+                "title": "Raw Angle (rad)",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 150.0,
+                "height": 150.0,
+                "type": "Text Display",
+                "properties": {
+                  "topic": "/SmartDashboard/Absolute Encoder/FR/Raw Angle (rad)",
+                  "period": 0.06,
+                  "data_type": "double",
+                  "show_submit_button": true
+                }
+              },
+              {
+                "title": "Raw Voltage",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 150.0,
+                "height": 150.0,
+                "type": "Text Display",
+                "properties": {
+                  "topic": "/SmartDashboard/Absolute Encoder/FR/Raw Voltage",
+                  "period": 0.06,
+                  "data_type": "double",
+                  "show_submit_button": true
+                }
+              },
+              {
+                "title": "Valid",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 150.0,
+                "height": 150.0,
+                "type": "Boolean Box",
+                "properties": {
+                  "topic": "/SmartDashboard/Absolute Encoder/FR/Valid",
+                  "period": 0.06,
+                  "data_type": "boolean",
+                  "true_color": 4283215696,
+                  "false_color": 4294198070,
+                  "true_icon": "None",
+                  "false_icon": "None"
+                }
+              }
+            ]
+          },
+          {
+            "title": "BL",
+            "x": 700.0,
+            "y": 0.0,
+            "width": 250.0,
+            "height": 600.0,
+            "type": "List Layout",
+            "properties": {
+              "label_position": "TOP"
+            },
+            "children": [
+              {
+                "title": "Angle (deg)",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 150.0,
+                "height": 150.0,
+                "type": "Text Display",
+                "properties": {
+                  "topic": "/SmartDashboard/Absolute Encoder/BL/Angle (deg)",
+                  "period": 0.06,
+                  "data_type": "double",
+                  "show_submit_button": true
+                }
+              },
+              {
+                "title": "Angle (rad)",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 150.0,
+                "height": 150.0,
+                "type": "Text Display",
+                "properties": {
+                  "topic": "/SmartDashboard/Absolute Encoder/BL/Angle (rad)",
+                  "period": 0.06,
+                  "data_type": "double",
+                  "show_submit_button": true
+                }
+              },
+              {
+                "title": "Inverted",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 150.0,
+                "height": 150.0,
+                "type": "Boolean Box",
+                "properties": {
+                  "topic": "/SmartDashboard/Absolute Encoder/BL/Inverted",
+                  "period": 0.06,
+                  "data_type": "boolean",
+                  "true_color": 4283215696,
+                  "false_color": 4294198070,
+                  "true_icon": "None",
+                  "false_icon": "None"
+                }
+              },
+              {
+                "title": "Noise Count",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 150.0,
+                "height": 150.0,
+                "type": "Text Display",
+                "properties": {
+                  "topic": "/SmartDashboard/Absolute Encoder/BL/Noise Count",
+                  "period": 0.06,
+                  "data_type": "int",
+                  "show_submit_button": true
+                }
+              },
+              {
+                "title": "Position",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 150.0,
+                "height": 150.0,
+                "type": "Text Display",
+                "properties": {
+                  "topic": "/SmartDashboard/Absolute Encoder/BL/Position",
+                  "period": 0.06,
+                  "data_type": "double",
+                  "show_submit_button": true
+                }
+              },
+              {
+                "title": "Raw Angle (deg)",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 150.0,
+                "height": 150.0,
+                "type": "Text Display",
+                "properties": {
+                  "topic": "/SmartDashboard/Absolute Encoder/BL/Raw Angle (deg)",
+                  "period": 0.06,
+                  "data_type": "double",
+                  "show_submit_button": true
+                }
+              },
+              {
+                "title": "Raw Angle (rad)",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 150.0,
+                "height": 150.0,
+                "type": "Text Display",
+                "properties": {
+                  "topic": "/SmartDashboard/Absolute Encoder/BL/Raw Angle (rad)",
+                  "period": 0.06,
+                  "data_type": "double",
+                  "show_submit_button": true
+                }
+              },
+              {
+                "title": "Raw Voltage",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 150.0,
+                "height": 150.0,
+                "type": "Text Display",
+                "properties": {
+                  "topic": "/SmartDashboard/Absolute Encoder/BL/Raw Voltage",
+                  "period": 0.06,
+                  "data_type": "double",
+                  "show_submit_button": true
+                }
+              },
+              {
+                "title": "Valid",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 150.0,
+                "height": 150.0,
+                "type": "Boolean Box",
+                "properties": {
+                  "topic": "/SmartDashboard/Absolute Encoder/BL/Valid",
+                  "period": 0.06,
+                  "data_type": "boolean",
+                  "true_color": 4283215696,
+                  "false_color": 4294198070,
+                  "true_icon": "None",
+                  "false_icon": "None"
+                }
+              }
+            ]
+          },
+          {
+            "title": "BR",
+            "x": 950.0,
+            "y": 0.0,
+            "width": 250.0,
+            "height": 600.0,
+            "type": "List Layout",
+            "properties": {
+              "label_position": "TOP"
+            },
+            "children": [
+              {
+                "title": "Angle (deg)",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 150.0,
+                "height": 150.0,
+                "type": "Text Display",
+                "properties": {
+                  "topic": "/SmartDashboard/Absolute Encoder/BR/Angle (deg)",
+                  "period": 0.06,
+                  "data_type": "double",
+                  "show_submit_button": true
+                }
+              },
+              {
+                "title": "Angle (rad)",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 150.0,
+                "height": 150.0,
+                "type": "Text Display",
+                "properties": {
+                  "topic": "/SmartDashboard/Absolute Encoder/BR/Angle (rad)",
+                  "period": 0.06,
+                  "data_type": "double",
+                  "show_submit_button": true
+                }
+              },
+              {
+                "title": "Inverted",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 150.0,
+                "height": 150.0,
+                "type": "Boolean Box",
+                "properties": {
+                  "topic": "/SmartDashboard/Absolute Encoder/BR/Inverted",
+                  "period": 0.06,
+                  "data_type": "boolean",
+                  "true_color": 4283215696,
+                  "false_color": 4294198070,
+                  "true_icon": "None",
+                  "false_icon": "None"
+                }
+              },
+              {
+                "title": "Noise Count",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 150.0,
+                "height": 150.0,
+                "type": "Text Display",
+                "properties": {
+                  "topic": "/SmartDashboard/Absolute Encoder/BR/Noise Count",
+                  "period": 0.06,
+                  "data_type": "int",
+                  "show_submit_button": true
+                }
+              },
+              {
+                "title": "Position",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 150.0,
+                "height": 150.0,
+                "type": "Text Display",
+                "properties": {
+                  "topic": "/SmartDashboard/Absolute Encoder/BR/Position",
+                  "period": 0.06,
+                  "data_type": "double",
+                  "show_submit_button": true
+                }
+              },
+              {
+                "title": "Raw Angle (deg)",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 150.0,
+                "height": 150.0,
+                "type": "Text Display",
+                "properties": {
+                  "topic": "/SmartDashboard/Absolute Encoder/BR/Raw Angle (deg)",
+                  "period": 0.06,
+                  "data_type": "double",
+                  "show_submit_button": true
+                }
+              },
+              {
+                "title": "Raw Angle (rad)",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 150.0,
+                "height": 150.0,
+                "type": "Text Display",
+                "properties": {
+                  "topic": "/SmartDashboard/Absolute Encoder/BR/Raw Angle (rad)",
+                  "period": 0.06,
+                  "data_type": "double",
+                  "show_submit_button": true
+                }
+              },
+              {
+                "title": "Raw Voltage",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 150.0,
+                "height": 150.0,
+                "type": "Text Display",
+                "properties": {
+                  "topic": "/SmartDashboard/Absolute Encoder/BR/Raw Voltage",
+                  "period": 0.06,
+                  "data_type": "double",
+                  "show_submit_button": true
+                }
+              },
+              {
+                "title": "Valid",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 150.0,
+                "height": 150.0,
+                "type": "Boolean Box",
+                "properties": {
+                  "topic": "/SmartDashboard/Absolute Encoder/BR/Valid",
+                  "period": 0.06,
+                  "data_type": "boolean",
+                  "true_color": 4283215696,
+                  "false_color": 4294198070,
+                  "true_icon": "None",
+                  "false_icon": "None"
                 }
               }
             ]

@@ -117,10 +117,10 @@ public final class DriveConstants {
   // Define the module translations from the robot's center
   // See: https://docs.wpilib.org/en/stable/docs/software/basic-programming/coordinate-system.html#coordinate-system
   public static final Translation2d[] kSwerveModuleTranslations = new Translation2d[] {
-    new Translation2d(Units.inchesToMeters(kTrackWidthMeters / 2), Units.inchesToMeters(kTrackLengthMeters / 2)),   // FL
-    new Translation2d(Units.inchesToMeters(kTrackWidthMeters / 2), Units.inchesToMeters(-kTrackLengthMeters / 2)),  // FR
-    new Translation2d(Units.inchesToMeters(-kTrackWidthMeters / 2), Units.inchesToMeters(kTrackLengthMeters / 2)),  // BL
-    new Translation2d(Units.inchesToMeters(-kTrackWidthMeters / 2), Units.inchesToMeters(-kTrackLengthMeters / 2))  // BR
+    new Translation2d( kTrackLengthMeters / 2,  kTrackWidthMeters / 2), // FL
+    new Translation2d( kTrackLengthMeters / 2, -kTrackWidthMeters / 2), // FR
+    new Translation2d(-kTrackLengthMeters / 2,  kTrackWidthMeters / 2), // BL
+    new Translation2d(-kTrackLengthMeters / 2, -kTrackWidthMeters / 2)  // BR
   };
 
   // ------------------------------------------------------------
