@@ -27,6 +27,7 @@ import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
+import frc.robot.Constants.DebugConstants;
 import frc.robot.Constants.FieldConstants;
 import frc.robot.shared.Utils;
 
@@ -365,7 +366,7 @@ public class VisionSubsystem extends SubsystemBase {
     }
 
     // Individual camera status - call getLatestResult() in the lambda
-    if (VisionConstants.kDebug) {
+    if (DebugConstants.isActive(DebugConstants.kDebugVision)) {
       for (Camera camera : cameras) {
         String prefix = "Camera/" + camera.getName() + "/";
         

@@ -30,6 +30,29 @@ public final class Constants {
   }
 
   /**
+   * Debug constants - Turn debugging on/off for each subsystem.  
+   *                   SET TO FALSE AT COMPETITIONS.
+   */
+  public static final class DebugConstants {
+    public static final boolean kDebugClimber  = true;
+    public static final boolean kDebugDrive    = true;
+    public static final boolean kDebugElevator = true;
+    public static final boolean kDebugFeeder   = true;
+    public static final boolean kDebugFlywheel = true;
+    public static final boolean kDebugIntake   = true;
+    public static final boolean kDebugTurret   = true;
+    public static final boolean kDebugVision   = true;
+
+    /**
+     * Debugging is allowed only when the flag is on AND we're not on a competition field.
+     * Evaluate at runtime: FMS attaches after the robot code starts.
+     */
+    public static boolean isActive(boolean flag) {
+      return flag && !DriverStation.isFMSAttached();
+    }
+  }
+
+  /**
    * Tuning constants - Turn dashboard tuning on/off for each subsystem.  
    *                    SET TO FALSE AT COMPETITIONS.
    */
