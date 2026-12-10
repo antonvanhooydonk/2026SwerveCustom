@@ -44,11 +44,11 @@ public final class VisionConstants {
   public static final double kSingleTagStdDevMultiplier   = 2.0;   // single-tag estimates are less reliable, so inflate their std dev
   
   // Simulation constants (for testing without a real robot)
-  public static final int kSimCameraWidthPx           = 1280;
-  public static final int kSimCameraHeightPx          = 800;
-  public static final double kSimCameraDiagFovDegrees = 79.0;  // ~70 deg HFOV at 1280x800
-  public static final double kSimCalibErrorAvgPx      = 0.25;
-  public static final double kSimCalibErrorStdDevPx   = 0.08;
+  public static final int kSimCameraWidthPx           = 640;
+  public static final int kSimCameraHeightPx          = 480;
+  public static final double kSimCameraDiagFovDegrees = 2 * Math.atan(1.25 * Math.tan(Units.degreesToRadians(70) / 2));  // ~70 deg HFOV at 640x480, 4:3 aspect ratio
+  public static final double kSimCalibErrorAvgPx      = 0.125; // 0.25;
+  public static final double kSimCalibErrorStdDevPx   = 0.040; // 0.08;
   public static final double kSimCameraFps            = 30.0;
   public static final double kSimAvgLatencyMs         = 35.0;
   public static final double kSimLatencyStdDevMs      = 5.0;

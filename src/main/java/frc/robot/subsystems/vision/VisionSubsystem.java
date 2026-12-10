@@ -153,6 +153,8 @@ public class VisionSubsystem extends SubsystemBase {
       props.setLatencyStdDevMs(VisionConstants.kSimLatencyStdDevMs);
 
       PhotonCameraSim cameraSim = new PhotonCameraSim(camera.getCamera(), props);
+      cameraSim.enableRawStream(false);
+      cameraSim.enableProcessedStream(false);
       cameraSim.setMaxSightRange(VisionConstants.kSimMaxSightRangeMeters);
       cameraSim.enableDrawWireframe(VisionConstants.kSimDrawWireframe);
 
