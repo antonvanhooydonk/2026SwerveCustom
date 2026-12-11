@@ -517,6 +517,16 @@ public class DriveModule implements Sendable {
    * @param feedforward The feedforward force to apply
    */
   public void setDesiredState(SwerveModuleState desiredState, Force feedforward) {
+    setDesiredState(desiredState, feedforward, true);
+  }
+
+  /**
+   * Sets the desired state of the swerve module
+   * @param desiredState The desired SwerveModuleState
+   * @param feedforward The feedforward force to apply
+   * @param updateSteer Whether to update the steering angle or leave it alone
+   */
+  public void setDesiredState(SwerveModuleState desiredState, Force feedforward, boolean updateSteer) {
     // Bad input: stop driving, leave the steer setpoint alone
     if (
       desiredState == null ||
@@ -530,7 +540,11 @@ public class DriveModule implements Sendable {
 
     // Command the robot to move
     setDriveVelocity(desiredState.speedMetersPerSecond, feedforward);
-    setSteerAngle(desiredState.angle.getRadians());
+    
+    // Anti-jitter: when updateSteer is false, the steer motor keeps its last setpoint
+    if (updateSteer) {
+      setSteerAngle(desiredState.angle.getRadians());
+    }
   }
 
   /**

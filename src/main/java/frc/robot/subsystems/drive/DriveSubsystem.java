@@ -484,9 +484,15 @@ public class DriveSubsystem extends SubsystemBase {
       // Feedforward follows the same flip and cosine scaling as the speed
       double scale = ffScale * (flipped ? -1.0 : 1.0) * s.angle.minus(current).getCos();
 
+      // Anti-jitter: below ~1% of max speed the requested angle is mostly noise.
+      // Uses the REQUESTED speed (before cosine scaling) so modules can still rotate from rest.
+      boolean updateSteer = Math.abs(requested[i].speedMetersPerSecond)
+        > DriveConstants.kMaxSpeedMetersPerSecond * DriveConstants.kSteerAntiJitterSpeedFraction;
+
       // Set the desired state and feedforward for the current module, 
       // applying the calculated scale to the feedforward force
-      modules[i].setDesiredState(s, forces[i].times(scale));
+      modules[i].setDesiredState(s, forces[i].times(scale), updateSteer);
+
     }
   }
 

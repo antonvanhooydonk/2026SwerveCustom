@@ -35,6 +35,7 @@ public final class DriveConstants {
   public static final double kMaxAngularSpeedRadsPerSecond = Units.rotationsToRadians(1.6); // max rotational speed. Physical ceiling = kMaxSpeedMetersPerSecond / 0.413 m (module radius) = ~1.64 rot/s, so keep <= that
   public static final double kSlowModeMaxSpeedMetersPerSecond = Units.feetToMeters(5.0); // max translational speed in slow mode, set 3.5 in loft, 5 - 7 at competition
   public static final double kSlowModeMaxAngularSpeedRadsPerSecond = Units.rotationsToRadians(0.4); // max rotational speed in slow mode
+  public static final double kSteerAntiJitterSpeedFraction = 0.01; // skip steer updates below 1% of max speed
 
   public static final boolean kUseSetpointGenerator = false;
 
