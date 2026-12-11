@@ -211,12 +211,12 @@ public class DriveModule implements Sendable {
     
     // Current limits (hardcoded here for safety)
     config.CurrentLimits
-      .withSupplyCurrentLimitEnable(true)   // Enable supply limits
-      .withSupplyCurrentLimit(60)                 // Peak current spike limit in Amps
-      .withSupplyCurrentLowerLimit(40)       // Continuous current limit in Amps
-      .withSupplyCurrentLowerTime(0.5)        // Time until lower current in seconds
-      .withStatorCurrentLimitEnable(true)   // Enable stator limits
-      .withStatorCurrentLimit(80);                // Max stator current in Amps (prevents overheating)
+      .withSupplyCurrentLimitEnable(true)
+      .withSupplyCurrentLimit(40)          // never above the fuse
+      .withSupplyCurrentLowerLimit(35)     // sustained draw, leaves margin on the fuse
+      .withSupplyCurrentLowerTime(1.0)     // time allowed at 40A before dropping to 35A
+      .withStatorCurrentLimitEnable(true)
+      .withStatorCurrentLimit(60);         // traction-bound torque, see below
 
     // Voltage compensation
     config.Voltage
@@ -245,11 +245,11 @@ public class DriveModule implements Sendable {
 
     // Basic motor configuration (hardcoded here for safety)
     config
-      .idleMode(IdleMode.kBrake)                    // Brake mode for better control
-      .inverted(steerMotorInverted)                 // Set motor inversion
-      .smartCurrentLimit(25)             // Continuous current limit in Amps
-      .secondaryCurrentLimit(35)              // Cut power at 35A to prevent overheating
-      .voltageCompensation(12.0);    // Enable voltage compensation at 12V
+      .idleMode(IdleMode.kBrake)      // Brake mode for better control
+      .inverted(steerMotorInverted)   // Set motor inversion
+      .smartCurrentLimit(20)          // Continuous current limit in Amps
+      .secondaryCurrentLimit(30)      // Cut power at 30A to prevent overheating
+      .voltageCompensation(12.0);     // Enable voltage compensation at 12V
 
     // Closed-loop PID configuration (gains are tunable in constants)
     config.closedLoop

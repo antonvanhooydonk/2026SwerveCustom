@@ -30,10 +30,10 @@ public final class DriveConstants {
   // Maximum drive & turning speeds - adjust as necessary
   // ------------------------------------------------------------
   public static final double kMaxSpeedMetersPerSecond = Units.feetToMeters(14); // max translational speed, ensure <= kMaxDriveVelocityAt12VoltsMPS (15.5), set 7 in loft, 10 - 14 at competition
-  public static final double kMaxAccelMetersPerSecondSq = Units.feetToMeters(16); // max translational acceleration
-  public static final double kMaxDecelMetersPerSecondSq = Units.feetToMeters(32); // max translational deceleration
+  public static final double kMaxAccelMetersPerSecondSq = Units.feetToMeters(48); // max translational acceleration
+  public static final double kMaxDecelMetersPerSecondSq = Units.feetToMeters(48); // max translational deceleration
   public static final double kMaxAngularSpeedRadsPerSecond = Units.rotationsToRadians(1.6); // max rotational speed. Physical ceiling = kMaxSpeedMetersPerSecond / 0.413 m (module radius) = ~1.64 rot/s, so keep <= that
-  public static final double kSlowModeMaxSpeedMetersPerSecond = Units.feetToMeters(3.5); // max translational speed in slow mode, set 3.5 in loft, 5 - 7 at competition
+  public static final double kSlowModeMaxSpeedMetersPerSecond = Units.feetToMeters(5.0); // max translational speed in slow mode, set 3.5 in loft, 5 - 7 at competition
   public static final double kSlowModeMaxAngularSpeedRadsPerSecond = Units.rotationsToRadians(0.4); // max rotational speed in slow mode
 
   public static final boolean kUseSetpointGenerator = false;
@@ -41,9 +41,9 @@ public final class DriveConstants {
   // ------------------------------------------------------------
   // Driver joystick settings
   // ------------------------------------------------------------
-  public static final double kRotationSlewRateLimit = 4.0; // limit for rotational acceleration
-  public static final double kJoystickInputExponent = 2.0; // 2 to square, 3 to cube
-  public static final double kJoystickDeadband  = 0.1; // typically 0.05 to 0.15
+  public static final double kRotationSlewRateLimit = 7.0; // limit for rotational acceleration
+  public static final double kJoystickInputExponent = 1.0; // 1 = linear, 2 = square, 3 = cube
+  public static final double kJoystickDeadband      = 0.1; // typically 0.05 to 0.15
 
   // ------------------------------------------------------------
   // Alignment tolerances for auto start pose
