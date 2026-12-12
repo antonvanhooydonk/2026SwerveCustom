@@ -220,8 +220,8 @@ public class DriveModule implements Sendable {
 
     // Voltage compensation
     config.Voltage
-      .withPeakForwardVoltage(12)                   // Max voltage when running motor forward
-      .withPeakReverseVoltage(-12)                                        // Max voltage when running motor in reverse
+      .withPeakForwardVoltage(12)            // Max voltage when running motor forward
+      .withPeakReverseVoltage(-12)           // Max voltage when running motor in reverse
       .withSupplyVoltageTimeConstant(0.02);  // Voltage filter time constant in seconds
 
     // Velocity PID (runs on onboard motor controller, tunable in constants)
