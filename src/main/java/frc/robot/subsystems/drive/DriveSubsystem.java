@@ -283,7 +283,7 @@ public class DriveSubsystem extends SubsystemBase {
       this::getPose, // Robot pose supplier
       this::resetOdometry, // Method to reset odometry (will be called if your auto has a starting pose)
       this::getRobotRelativeSpeeds, // ChassisSpeeds supplier
-      this::driveRobotRelative, // Method that will drive the robot given ChassisSpeeds & feedforwards
+      (speeds, feedforwards) -> driveRobotRelative(speeds, feedforwards), // Method that will drive the robot given ChassisSpeeds & feedforwards
       new PPHolonomicDriveController(
         new PIDConstants(5.0, 0.0, 0.0), // Translation
         new PIDConstants(5.0, 0.0, 0.0)  // Rotation
@@ -369,12 +369,21 @@ public class DriveSubsystem extends SubsystemBase {
   // ----------------------------------------------------------------------------------------
 
   /**
+   * Drive the robot using the given robot-relative chassis speeds & feedforward forces.
+   * @param speeds The desired robot-relative speeds
+   * @param feedforwards Optional module feedforward forces (e.g. from PathPlanner).
+   */
+  private void driveRobotRelative(ChassisSpeeds speeds, DriveFeedforwards feedforwards) {
+    driveRobotRelative(speeds, feedforwards, DriveConstants.kPeriodicTimeSeconds);
+  }
+
+  /**
    * Drive the robot using the given robot-relative chassis speeds.
    * @param speeds The desired robot-relative speeds
    * @param feedforwards Optional module feedforward forces (e.g. from PathPlanner).
-   *                     If null, feedforward is computed by the setpoint generator (or omitted).
+   * @param skewLookaheadSeconds The lookahead time for skew compensation
    */
-  private void driveRobotRelative(ChassisSpeeds speeds, DriveFeedforwards feedforwards) {
+  private void driveRobotRelative(ChassisSpeeds speeds, DriveFeedforwards feedforwards, double skewLookaheadSeconds) {
     // Drive with setpoint generator if necessary
     if (DriveConstants.kUseSetpointGenerator) {
       driveWithSetpointGenerator(speeds);
@@ -394,7 +403,7 @@ public class DriveSubsystem extends SubsystemBase {
     Force[] desiredForces = ff.linearForces();
 
     // Compensate for skew when translating and rotating simultaneously
-    speeds = ChassisSpeeds.discretize(speeds, DriveConstants.kSkewLookaheadSeconds);
+    speeds = ChassisSpeeds.discretize(speeds, skewLookaheadSeconds);
 
     // Compute the desired swerve module states from the chassis speeds
     SwerveModuleState[] desiredStates = kinematics.toSwerveModuleStates(speeds);
@@ -1066,7 +1075,7 @@ public class DriveSubsystem extends SubsystemBase {
         }
 
         // Drive the robot with robot-relative speeds
-        driveRobotRelative(chassisSpeeds, null);
+        driveRobotRelative(chassisSpeeds, null, DriveConstants.kSkewLookaheadSeconds);
       }
     )
     .withName("Drive_DriveManual");
