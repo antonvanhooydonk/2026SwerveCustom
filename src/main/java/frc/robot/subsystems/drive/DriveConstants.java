@@ -180,7 +180,7 @@ public final class DriveConstants {
       kMaxSpeedMetersPerSecond, // must match the clamp in DriveModule.setDriveVelocity()
       kWheelCOF, 
       DCMotor.getKrakenX60(1).withReduction(kDriveGearRatio),
-      80.0, // match stator limit in module drive motor config
+      60.0, // match stator limit in module drive motor config
       1
     ),
     kSwerveModuleTranslations
