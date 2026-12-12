@@ -625,7 +625,7 @@ public class DriveSubsystem extends SubsystemBase {
       // so heading stays continuous with what the wheels were tracking.
       if (!gyroWasReady) {
         poseEstimator.resetPosition(gyroAngle, positions, getPose());
-        Utils.logWarning("Gyro recovered: pose re-anchored to the current heading estimate");
+        DriverStation.reportWarning("Gyro recovered: pose re-anchored", false);
       }
 
       odometryAngle = gyroAngle;

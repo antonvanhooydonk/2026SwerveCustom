@@ -15,16 +15,18 @@ import edu.wpi.first.util.sendable.Sendable;
 import edu.wpi.first.util.sendable.SendableBuilder;
 import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
+import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotBase;
+import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
 import frc.robot.shared.Utils;
 
 /**
- * Wrapper class for NavX3-CAN gyro that is used by the robot's swerve drive.
+ * Wrapper class for the navX2 gyro (MXP SPI) that is used by the robot's swerve drive.
  */
-public class Navx2Gyro implements Sendable {    
+public class Navx2Gyro implements Sendable {
   // Hardware components
   private final AHRS gyro;
 
@@ -34,21 +36,28 @@ public class Navx2Gyro implements Sendable {
   private boolean wasCalibrating = false;
   private boolean calibrationReported = false;
   private boolean calibrationTimedOut = false;
-  
+
   private final Alert disconnectedAlert = new Alert("NavX gyro disconnected! Heading is unreliable.", AlertType.kError);
   private final Alert calibrationAlert = new Alert("NavX calibration timed out at boot. Heading may be bad.", AlertType.kError);
- 
+
   // Simulated heading (CCW positive). Only used when running in simulation, since the
   // real AHRS has no physical robot to measure there.
   private Rotation2d simAngle = Rotation2d.kZero;
 
-  // Debounce so a single dropped SPI frame doesn't flash an error
+  // A loss only counts once it has lasted this long, so a single dropped SPI frame is ignored
   private final Debouncer disconnectDebouncer = new Debouncer(0.25, DebounceType.kRising);
 
   // Gyro must be connected and calibrated this long before field-relative driving is trusted again
   private static final double kStableSeconds = 1.0;
   private final Debouncer stableDebouncer = new Debouncer(kStableSeconds, DebounceType.kRising);
+
+  // Cached once per loop in periodic() so every consumer sees the same debounced values
+  private boolean ready = false;
   private boolean stable = false;
+
+  // Diagnostics: counts raw isConnected() drops (before debouncing)
+  private boolean lastConnected = true;
+  private int dropCount = 0;
 
   /**
    * Creates a new Navx2Gyro object.
@@ -65,7 +74,8 @@ public class Navx2Gyro implements Sendable {
   }
 
   /**
-   * Periodic method to be called by drive subsystem's periodic
+   * Periodic method to be called by drive subsystem's periodic.
+   * Must run before anything reads isReady() or isStable() in the same loop.
    */
   public void periodic() {
     // The simulated gyro is always connected and calibrated
@@ -76,12 +86,25 @@ public class Navx2Gyro implements Sendable {
     boolean connected = gyro.isConnected();
     boolean calibrating = gyro.isCalibrating();
 
-    // Existing debouncer: a loss only counts once it has lasted 0.25 s
+    // Log every raw drop once (console only, no dashboard toast) with the context
+    // needed to tell a power dip from a loose connection
+    if (!connected && lastConnected) {
+      dropCount++;
+      DriverStation.reportWarning(String.format(
+        "NavX isConnected()=false (event #%d, calibrating=%b, battery=%.2fV)",
+        dropCount, calibrating, RobotController.getBatteryVoltage()), false);
+    }
+    lastConnected = connected;
+
+    // A loss only counts once it has lasted the debounce time
     boolean disconnected = disconnectDebouncer.calculate(!connected);
 
-    // Stable drops when the loss is confirmed (or calibration starts), and
-    // returns only after kStableSeconds of continuous good data
-    stable = stableDebouncer.calculate(!disconnected && !calibrating);
+    // Ready = confirmed connected and not calibrating. Used for odometry and the alert,
+    // so short blips no longer flip heading to wheel integration
+    ready = !disconnected && !calibrating;
+
+    // Stable drops with ready, and returns only after kStableSeconds of continuous good data
+    stable = stableDebouncer.calculate(ready);
 
     // A new calibration run (first boot, or a NavX reboot mid-match) restarts the clock
     // and clears the report flag so the result gets reported again
@@ -112,8 +135,8 @@ public class Navx2Gyro implements Sendable {
     calibrationAlert.set(calibrationTimedOut && calibrating);
   }
 
-  /** 
-   * True while the NavX is still calibrating. 
+  /**
+   * True while the NavX is still calibrating.
    */
   public boolean isCalibrating() {
     if (RobotBase.isSimulation()) {
@@ -122,21 +145,19 @@ public class Navx2Gyro implements Sendable {
     return gyro.isCalibrating();
   }
 
-  /** 
-   * True when the gyro is connected and finished calibrating, so its angle can be trusted.
+  /**
+   * True when the gyro is confirmed connected (loss debounced) and finished calibrating,
+   * so its angle can be trusted for odometry.
    */
   public boolean isReady() {
-    if (RobotBase.isSimulation()) {
-      return true;
-    }
-    return gyro.isConnected() && !gyro.isCalibrating();
+    return RobotBase.isSimulation() || ready;
   }
 
   /**
-   * True when the gyro has been connected and calibrated continuously for a short time.
-   * Goes false once a loss has lasted the disconnect debounce (0.25 s) or calibration starts,
-   * and returns after kStableSeconds of continuous good data. Use this to decide whether to
-   * trust the heading for field-relative driving, and isReady() for the odometry angle itself.
+   * True when the gyro has been ready continuously for kStableSeconds.
+   * Goes false as soon as isReady() does, and returns after kStableSeconds of
+   * continuous good data. Use this to decide whether to trust the heading for
+   * field-relative driving, and isReady() for the odometry angle itself.
    */
   public boolean isStable() {
     return RobotBase.isSimulation() || stable;
@@ -144,8 +165,8 @@ public class Navx2Gyro implements Sendable {
 
   /**
    * Gets the current gyro angle. This may not match the robot's heading
-   * due to initial offset, or drift over time. Generally, this is only 
-   * used as input into the swerve drive PoseEstimator, and then our 
+   * due to initial offset, or drift over time. Generally, this is only
+   * used as input into the swerve drive PoseEstimator, and then our
    * robot can be driven based on the PoseEstimator's heading.
    * @return The current gyro angle as a Rotation2d, CCW positive
    */
@@ -163,7 +184,7 @@ public class Navx2Gyro implements Sendable {
   public double getRoll() {
     return gyro.getRoll();
   }
-  
+
   /**
    * Gets the current pitch of the robot (for auto-balancing)
    * @return Current pitch in degrees
@@ -171,10 +192,10 @@ public class Navx2Gyro implements Sendable {
   public double getPitch() {
     return gyro.getPitch();
   }
-  
+
   /**
    * Gets the current yaw of the robot, CCW positive like getAngle().
-   * Unlike getAngle(), this does not include the angle adjustment 
+   * Unlike getAngle(), this does not include the angle adjustment
    * or accumulate past +/-180 degrees.
    * @return Current yaw in degrees -180 to 180, CCW positive
    */
@@ -205,5 +226,7 @@ public class Navx2Gyro implements Sendable {
     builder.addDoubleProperty("Roll (degs)", this::getRoll, null);
     builder.addDoubleProperty("Pitch (degs)", this::getPitch, null);
     builder.addDoubleProperty("Yaw (degs)", this::getYaw, null);
+    builder.addBooleanProperty("Ready", this::isReady, null);
+    builder.addIntegerProperty("Drop events", () -> dropCount, null);
   }
 }
