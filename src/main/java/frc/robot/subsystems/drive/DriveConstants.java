@@ -110,6 +110,7 @@ public final class DriveConstants {
   public static final double kDriveVoltsPerNewton = kWheelRadiusMeters / kDriveGearRatio / kDriveMotorKT * kDriveMotorOhms;
   public static final double kGyroAngleOffsetDegrees = 0.0; // default 0.0 - Rotate the gyro X axis if the gyro was not installed facing forward
   public static final double kPeriodicTimeSeconds = 0.02; // 20ms (default)
+  public static final double kSkewLookaheadSeconds = 0.1; // lookahead for skew compensation, YAGSL used 0.1
  
   // Simulation constants
   public static final double kSimDriveMOI = (kRobotMassKg / 4.0) * kWheelRadiusMeters * kWheelRadiusMeters; // kg m^2, simulation only: 1/4 of the robot's mass reflected to each wheel

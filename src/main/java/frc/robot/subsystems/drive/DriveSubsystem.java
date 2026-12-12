@@ -394,7 +394,7 @@ public class DriveSubsystem extends SubsystemBase {
     Force[] desiredForces = ff.linearForces();
 
     // Compensate for skew when translating and rotating simultaneously
-    speeds = ChassisSpeeds.discretize(speeds, 0.1);
+    speeds = ChassisSpeeds.discretize(speeds, DriveConstants.kSkewLookaheadSeconds);
 
     // Compute the desired swerve module states from the chassis speeds
     SwerveModuleState[] desiredStates = kinematics.toSwerveModuleStates(speeds);
