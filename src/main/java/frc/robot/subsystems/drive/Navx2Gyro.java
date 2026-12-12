@@ -15,7 +15,6 @@ import edu.wpi.first.util.sendable.Sendable;
 import edu.wpi.first.util.sendable.SendableBuilder;
 import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
-import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj.Timer;
@@ -90,9 +89,9 @@ public class Navx2Gyro implements Sendable {
     // needed to tell a power dip from a loose connection
     if (!connected && lastConnected) {
       dropCount++;
-      DriverStation.reportWarning(String.format(
+      Utils.logWarning(String.format(
         "NavX isConnected()=false (event #%d, calibrating=%b, battery=%.2fV)",
-        dropCount, calibrating, RobotController.getBatteryVoltage()), false);
+        dropCount, calibrating, RobotController.getBatteryVoltage()));
     }
     lastConnected = connected;
 

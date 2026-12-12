@@ -15,28 +15,43 @@ public final class Utils {
   // Prevent instantiation
   private Utils() {}
 
-  /**
-   * Log robot info message to console or other notification systems.
-   */
+  private static final double kRepeatSuppressSeconds = 3.0;
+  private static final java.util.Map<String, Double> lastSent = new java.util.HashMap<>();
+
+  /** True if this exact message hasn't been sent recently. */
+  private static boolean shouldSend(String msg) {
+    double now = edu.wpi.first.wpilibj.Timer.getFPGATimestamp();
+    Double last = lastSent.get(msg);
+    if (last != null && now - last < kRepeatSuppressSeconds) {
+      return false;
+    }
+    if (lastSent.size() > 100) {
+      lastSent.clear(); // messages with changing numbers would otherwise grow the map forever
+    }
+    lastSent.put(msg, now);
+    return true;
+  }
+
   public static void logInfo(String msg) {
     System.out.println(msg);
   }
 
-  /**
-   * Log robot warning message to console or other notification systems.
-   */
   public static void logWarning(String msg) {
-    System.out.println(msg);
-    DriverStation.reportWarning(msg, false);
+    if (!shouldSend(msg)) return;
+    DriverStation.reportWarning(msg, false);   // also prints to the console and DS log
     Elastic.sendNotification(new Notification(NotificationLevel.WARNING, "Warning", msg));
   }
 
-  /**
-   * Log robot error message to console or other notification systems.
-   */
   public static void logError(String msg) {
-    System.err.println(msg);
-    DriverStation.reportError(msg, true);
+    if (!shouldSend(msg)) return;
+    DriverStation.reportError(msg, false);
+    Elastic.sendNotification(new Notification(NotificationLevel.ERROR, "Error", msg));
+  }
+
+  /** For catch blocks: includes the exception and its real stack trace. */
+  public static void logError(String msg, Throwable t) {
+    if (!shouldSend(msg)) return;
+    DriverStation.reportError(msg + ": " + t, t.getStackTrace());
     Elastic.sendNotification(new Notification(NotificationLevel.ERROR, "Error", msg));
   }
 
