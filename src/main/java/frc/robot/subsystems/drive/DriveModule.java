@@ -524,7 +524,7 @@ public class DriveModule implements Sendable {
    * Sets the desired state of the swerve module
    * @param desiredState The desired SwerveModuleState
    * @param feedforward The feedforward force to apply
-   * @param updateSteer Whether to update the steering angle or leave it alone
+   * @param updateSteer Whether to update the steering angle or leave it alone (anti-jitter)
    */
   public void setDesiredState(SwerveModuleState desiredState, Force feedforward, boolean updateSteer) {
     // Bad input: stop driving, leave the steer setpoint alone
