@@ -215,6 +215,7 @@ public final class DriveConstants {
   public static final double kDriveKS = 0.06;   // Static friction usually 0.05 to 0.10
   public static final double kDriveKV = 0.12;   // Velocity feedforward, usually 0.11 to 0.13
   public static final double kDriveKA = 0.0;    // Acceleration feedforward, usually 0.0 to 0.15, adjust in 0.05 increments
+  public static final double kDriveClosedLoopRampSeconds = 0.25; // seconds, 0 V to 12 V, YAGSL was 0.25, could start with 0.1 instead
 
   // ------------------------------------------------------------
   // Steering PID constants (tune these each year for the robot)
@@ -224,10 +225,11 @@ public final class DriveConstants {
   // 2. Increase P until fast response without overshoot
   // 3. Add small D if oscillating (typically 0.01 - 0.1)
   // 4. Avoid I unless steady-state error (very rare in steering)
-  public static final double kSteerKP = 0.25;   // usually 0.25 - 0.4
+  public static final double kSteerKP = 0.17;   // usually 0.25 - 0.4 was 0.25
   public static final double kSteerKI = 0.0;    // usually 0.0
   public static final double kSteerKD = 0.0;    // usually 0.0 - 0.10
   public static final double kSteerKS = 0.0;    // usually 0.0 - 0.10, Rev recommends 0 
   public static final double kSteerKV = 0.0;    // usually 0.0 - 0.10, Rev recommends 0 
   public static final double kSteerKA = 0.0;    // usually 0.0 - 0.10, Rev recommends 0 
+  public static final double kSteerClosedLoopRampSeconds = 0.25; // seconds, 0 to full output, YAGSL was 0.25, could start with 0.1 instead
 }

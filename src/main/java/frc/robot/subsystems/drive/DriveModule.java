@@ -232,6 +232,10 @@ public class DriveModule implements Sendable {
       .withKS(DriveConstants.kDriveKS)      // Static feedforward
       .withKV(DriveConstants.kDriveKV)      // Velocity feedforward
       .withKA(DriveConstants.kDriveKA);     // Acceleration feedforward
+
+    // Closed-loop ramping (prevents wheel slip and reduces current spikes)
+    config.ClosedLoopRamps
+      .withVoltageClosedLoopRampPeriod(DriveConstants.kDriveClosedLoopRampSeconds);
     
     // return the configuration
     return config;
@@ -249,7 +253,8 @@ public class DriveModule implements Sendable {
       .inverted(steerMotorInverted)   // Set motor inversion
       .smartCurrentLimit(20)          // Continuous current limit in Amps
       .secondaryCurrentLimit(30)      // Cut power at 30A to prevent overheating
-      .voltageCompensation(12.0);     // Enable voltage compensation at 12V
+      .voltageCompensation(12.0)      // Enable voltage compensation at 12V
+      .closedLoopRampRate(DriveConstants.kSteerClosedLoopRampSeconds);  // Ramp rate in seconds from 0 to full output
 
     // Closed-loop PID configuration (gains are tunable in constants)
     config.closedLoop
