@@ -370,10 +370,12 @@ public class DriveSubsystem extends SubsystemBase {
 
   /**
    * Drive the robot using the given robot-relative chassis speeds & feedforward forces.
+   * This overload is used by AutoBuilder and Pathlanner path following commands. 
    * @param speeds The desired robot-relative speeds
    * @param feedforwards Optional module feedforward forces (e.g. from PathPlanner).
    */
   private void driveRobotRelative(ChassisSpeeds speeds, DriveFeedforwards feedforwards) {
+    // Use periodic time for skew compensation to avoid double discretization
     driveRobotRelative(speeds, feedforwards, DriveConstants.kPeriodicTimeSeconds);
   }
 
