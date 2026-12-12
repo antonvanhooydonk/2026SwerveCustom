@@ -492,7 +492,6 @@ public class DriveSubsystem extends SubsystemBase {
       // Set the desired state and feedforward for the current module, 
       // applying the calculated scale to the feedforward force
       modules[i].setDesiredState(s, forces[i].times(scale), updateSteer);
-
     }
   }
 
