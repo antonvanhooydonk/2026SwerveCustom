@@ -43,7 +43,7 @@ public final class DriveConstants {
   // Driver joystick settings
   // ------------------------------------------------------------
   public static final double kRotationSlewRateLimit = 7.0; // was 4, limit for rotational acceleration
-  public static final double kJoystickInputExponent = 1.0; // was 2, 1 = linear, 2 = square, 3 = cube
+  public static final double kJoystickInputExponent = 1.0; // 1 = linear, 2 = square, 3 = cube
   public static final double kJoystickDeadband      = 0.1; // typically 0.05 to 0.15
 
   // ------------------------------------------------------------
