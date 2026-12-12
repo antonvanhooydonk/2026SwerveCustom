@@ -262,11 +262,11 @@ public class DriveModule implements Sendable {
       )
       .p(DriveConstants.kSteerKP)
       .i(DriveConstants.kSteerKI)
-      .d(DriveConstants.kSteerKD)
-      .feedForward
-        .kS(DriveConstants.kSteerKS)
-        .kV(DriveConstants.kSteerKV)
-        .kA(DriveConstants.kSteerKA);
+      .d(DriveConstants.kSteerKD);
+      // .feedForward
+      //   .kS(DriveConstants.kSteerKS)
+      //   .kV(DriveConstants.kSteerKV)
+      //   .kA(DriveConstants.kSteerKA);
 
     // return the configuration
     return config;
