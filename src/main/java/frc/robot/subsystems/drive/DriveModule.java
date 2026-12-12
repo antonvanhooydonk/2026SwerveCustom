@@ -214,7 +214,7 @@ public class DriveModule implements Sendable {
       .withSupplyCurrentLimitEnable(true)
       .withSupplyCurrentLimit(40)          // never above the fuse
       .withSupplyCurrentLowerLimit(30)     // sustained draw, leaves margin on the fuse
-      .withSupplyCurrentLowerTime(0.5)     // time allowed at 40A before dropping to 35A
+      .withSupplyCurrentLowerTime(0.5)     // time allowed at 40A before dropping to 30A
       .withStatorCurrentLimitEnable(true)
       .withStatorCurrentLimit(60);         // traction-bound torque
 
