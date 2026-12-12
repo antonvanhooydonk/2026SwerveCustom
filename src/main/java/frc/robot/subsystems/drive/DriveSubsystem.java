@@ -209,11 +209,11 @@ public class DriveSubsystem extends SubsystemBase {
           }
         },
         log -> {
-          for (int i = 0; i < 4; i++) {
-            log.motor("drive-" + modules[i].getName())
-              .voltage(sysIdVoltage.mut_replace(modules[i].getDriveVoltage(), Volts))
-              .linearPosition(sysIdDistance.mut_replace(modules[i].getDrivePositionMeters(), Meters))
-              .linearVelocity(sysIdLinVel.mut_replace(modules[i].getDriveVelocityMPS(), MetersPerSecond));
+          for (var m : modules) {
+            log.motor("drive-" + m.getName())
+              .voltage(sysIdVoltage.mut_replace(m.getDriveVoltage(), Volts))
+              .linearPosition(sysIdDistance.mut_replace(m.getDrivePositionMeters(), Meters))
+              .linearVelocity(sysIdLinVel.mut_replace(m.getDriveVelocityMPS(), MetersPerSecond));
           }
         },
         this
