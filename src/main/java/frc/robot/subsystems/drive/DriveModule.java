@@ -673,7 +673,7 @@ public class DriveModule implements Sendable {
   }
 
   /**
-   * Gets the current steering angle in radians (normalized to (-π, π))
+   * Gets the current steering angle from the relative encoder in radians (normalized to (-π, π))
    * @return The steering angle in radians
    */
   public double getSteerAngleRadians() {
@@ -681,7 +681,7 @@ public class DriveModule implements Sendable {
   }
 
   /**
-   * Gets the current steering position in radians (unwrapped)
+   * Gets the current steering position from the relative encoder in radians (unwrapped)
    * @return The steering position in radians
    */
   public double getSteerPositionRadians() {
