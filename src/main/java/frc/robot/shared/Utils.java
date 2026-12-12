@@ -32,16 +32,19 @@ public final class Utils {
     return true;
   }
 
+  /** Logs a message to the console. */
   public static void logInfo(String msg) {
     System.out.println(msg);
   }
 
+  /** Logs a warning message to the console and Driver Station. */
   public static void logWarning(String msg) {
     if (!shouldSend(msg)) return;
     DriverStation.reportWarning(msg, false);   // also prints to the console and DS log
     Elastic.sendNotification(new Notification(NotificationLevel.WARNING, "Warning", msg));
   }
 
+  /** Logs an error message to the console and Driver Station. */
   public static void logError(String msg) {
     if (!shouldSend(msg)) return;
     DriverStation.reportError(msg, false);
