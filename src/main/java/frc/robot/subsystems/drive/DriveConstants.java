@@ -4,6 +4,7 @@
 
 package frc.robot.subsystems.drive;
 
+import com.fasterxml.jackson.databind.deser.DataFormatReaders.Match;
 import com.pathplanner.lib.config.ModuleConfig;
 import com.pathplanner.lib.config.RobotConfig;
 import com.pathplanner.lib.path.PathConstraints;
@@ -205,6 +206,10 @@ public final class DriveConstants {
   // 2. Start with feedforward only (kP = 0)
   // 3. Add minimal P gain if needed (usually 0.05 - 0.2)
   // 4. Avoid I and D unless absolutely necessary
+  // Setting	Value	    Why
+  // kDriveKP	0.02	    Much softer than your current 0.1, but still holds speed under load
+  // kDriveKV	0.12–0.13	Match your measured value; YAGSL's was about 0.133
+  // kDriveKS	0.0–0.06	YAGSL used 0; keep a small value if low-speed motion is sticky
   public static final double kDriveKP = 0.03;   // usually 0.01 - 0.2, could try 0.03
   public static final double kDriveKI = 0.0;
   public static final double kDriveKD = 0.0;
