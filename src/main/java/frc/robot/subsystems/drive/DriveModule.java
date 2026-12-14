@@ -252,7 +252,7 @@ public class DriveModule implements Sendable {
       .idleMode(IdleMode.kBrake)      // Brake mode for better control
       .inverted(steerMotorInverted)   // Set motor inversion
       .smartCurrentLimit(20)          // Continuous current limit in Amps
-      .secondaryCurrentLimit(30)      // Cut power at 30A to prevent overheating
+      .secondaryCurrentLimit(25)      // Cut power at 25A to prevent overheating
       .voltageCompensation(12.0)      // Enable voltage compensation at 12V
       .closedLoopRampRate(DriveConstants.kSteerClosedLoopRampSeconds);  // Ramp rate in seconds from 0 to full output
 
