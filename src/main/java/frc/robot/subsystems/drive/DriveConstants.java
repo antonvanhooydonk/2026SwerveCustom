@@ -53,6 +53,7 @@ public final class DriveConstants {
   public static final Pose2d kRedSeedPose = FlippingUtil.flipFieldPose(kBlueSeedPose);
   public static final double kStartPoseTranslationToleranceMeters = Units.inchesToMeters(2.0);
   public static final double kStartPoseRotationToleranceDegrees = 2.0;
+  public static final double kStartPoseMaxVisionAgeSeconds = 3.0;
 
   // ------------------------------------------------------------
   // Drift detection constants
@@ -64,15 +65,10 @@ public final class DriveConstants {
   // ------------------------------------------------------------
   // Vision fusion measurement settings
   // ------------------------------------------------------------  
-  /**
-   * Maximum age of vision measurements to accept (seconds)
-   */
+  /** Maximum age of vision measurements to accept (seconds) */
   public static final double kVisionMeasurementMaxAge = 0.3;
   
-  /**
-   * Maximum allowed translation jump for added vision measurements (meters)
-   * Rejects vision measurements that are too far from current estimate
-   */
+  /** Maximum allowed translation jump for added vision measurements (meters) */
   public static final double kVisionMaxTranslationJumpMeters = 1.0;
 
   /** A "jump" must persist this long, at a consistent location, before we believe it. */
@@ -82,7 +78,6 @@ public final class DriveConstants {
   public static final double kVisionJumpConsistencyMeters = 0.5;
 
   // Reject vision while the robot is moving too fast for a clean camera frame (motion blur).
-  // Rotation is the main culprit. Start here, then tune from logs.
   public static final double kVisionMaxAngularVelocityRadPerSec = 2.0;   // ~115 deg/s
   public static final double kVisionMaxLinearVelocityMetersPerSec = 4.0; // set very high to effectively disable
 

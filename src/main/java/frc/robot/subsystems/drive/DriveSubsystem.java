@@ -121,6 +121,7 @@ public class DriveSubsystem extends SubsystemBase {
   private boolean fieldRelative = true;
   private boolean slowMode = false;
   private boolean brakeMode = true;
+  private double lastAcceptedVisionSeconds = Double.NaN;
   private long acceptedVisionCount = 0;
   private long rejectedVisionCount = 0;
   private long blurRejectedVisionCount = 0;
@@ -852,6 +853,16 @@ public class DriveSubsystem extends SubsystemBase {
   }
 
   /**
+   * Seconds since the pose estimator last accepted a vision measurement.
+   * @return Seconds since the last accepted vision fix, or infinity if there has been none
+   */
+  public double getSecondsSinceVisionFix() {
+    return Double.isNaN(lastAcceptedVisionSeconds)
+      ? Double.POSITIVE_INFINITY
+      : Timer.getFPGATimestamp() - lastAcceptedVisionSeconds;
+  }
+
+  /**
    * Add a vision measurement to the pose estimator with validation and filtering.
    * This method can be called by the VisionSubsystem whenever a new vision 
    * measurement is available.
@@ -928,6 +939,7 @@ public class DriveSubsystem extends SubsystemBase {
 
       // Increment the count of accepted vision measurements for monitoring purposes
       acceptedVisionCount++;
+      lastAcceptedVisionSeconds = now;
 
       // Any accepted measurement ends the current jump streak
       jumpStreakStartSeconds = Double.NaN;

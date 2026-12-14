@@ -75,7 +75,11 @@ public class RobotContainer {
   private boolean wasInTeleop = false;
 
   // Starting pose guide for placing the robot on the field before a match.
-  private final StartingPoseGuide startingPoseGuide = new StartingPoseGuide(autoChooser::getSelected, driveSubsystem::getPose);
+  private final StartingPoseGuide startingPoseGuide = new StartingPoseGuide(
+    autoChooser::getSelected, 
+    driveSubsystem::getPose,
+    driveSubsystem::getSecondsSinceVisionFix
+  );
 
   /**
    * The container for the robot. Contains subsystems, OI devices, and commands.
