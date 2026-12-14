@@ -51,12 +51,10 @@ public class LEDSubsystem extends SubsystemBase {
   
   /**
    * Applies the specified LED pattern to the LED strip.
-   * The pattern's brightness is adjusted dimmed for
-   * photo-sensitivity reasons prior to display.
    * @param pattern The LED pattern to apply
    */
   private void setPattern(LEDPattern pattern) {
-    pattern.atBrightness(LEDConstants.kBrightness).applyTo(ledBuffer);
+    pattern.applyTo(ledBuffer);
   }
 
   /**
@@ -110,7 +108,8 @@ public class LEDSubsystem extends SubsystemBase {
    * @return Command that applies the specified LED pattern
    */
   public Command setPatternCommand(LEDPattern pattern) {
-    return run(() -> setPattern(pattern))
+    LEDPattern dimmed = pattern.atBrightness(LEDConstants.kBrightness);
+    return run(() -> setPattern(dimmed))
       .ignoringDisable(true)
       .withName("LED_Custom");
   }
