@@ -1230,16 +1230,6 @@ public class DriveSubsystem extends SubsystemBase {
   }
 
   /**
-   * Reset only the robot heading to face away from the alliance driver station,
-   * leaving the translation estimate (vision/odometry) untouched.
-   */
-  public Command seedHeadingForAllianceCommand() {
-    return runOnce(this::seedHeadingForAlliance)
-      .ignoringDisable(true)
-      .withName("Drive_SeedHeadingForAlliance");
-  }
-
-  /**
    * Driver-triggered heading reset. Unlike seedHeadingForAllianceCommand() this ALWAYS runs
    * (the seed method is a once-per-alliance no-op after the first seed). Sets the pose heading to
    * the alliance-forward direction and keeps the translation estimate. The driver must have the
@@ -1250,27 +1240,6 @@ public class DriveSubsystem extends SubsystemBase {
     return Commands.runOnce(this::resetHeading)
       .ignoringDisable(true)
       .withName("Drive_ResetHeading");
-  }
-
-  /**
-   * Reset the odometry to origin (0,0,0) with module encoder reset.
-   * NOTE: Should never need to call this if vision is working properly.
-   */
-  public Command resetOdometryCommand() {
-    // Evaluate the default pose when the command RUNS - the alliance is usually not 
-    // known yet when bindings are created in the RobotContainer constructor.
-    return runOnce(() -> resetOdometry(getSeedPose()))
-      .ignoringDisable(true)
-      .withName("Drive_ResetOdometry");
-  }
-
-  /**
-   * Reset the odometry to a known pose.
-   */
-  public Command resetOdometryCommand(Pose2d pose) {
-    return runOnce(() -> resetOdometry(pose))
-      .ignoringDisable(true)
-      .withName("Drive_ResetOdometry");
   }
   
   /**
