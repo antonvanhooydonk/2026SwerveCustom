@@ -168,6 +168,7 @@ public final class DriveConstants {
     Units.degreesToRadians(360)
   );
 
+  // Robot configuration for PathPlanner, AutoBuilder and setpoint generator
   public static final RobotConfig kRobotConfig = new RobotConfig(
     kRobotMassKg,
     kRobotMOI,
