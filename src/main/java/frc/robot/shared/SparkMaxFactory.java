@@ -6,6 +6,8 @@ package frc.robot.shared;
 
 import static edu.wpi.first.units.Units.Rotations;
 import static edu.wpi.first.units.Units.RotationsPerSecond;
+import static edu.wpi.first.units.Units.Second;
+import static edu.wpi.first.units.Units.Seconds;
 import static edu.wpi.first.units.Units.Volts;
 
 import com.revrobotics.PersistMode;
@@ -13,8 +15,11 @@ import com.revrobotics.REVLibError;
 import com.revrobotics.ResetMode;
 import com.revrobotics.spark.config.SparkMaxConfig;
 
+import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Subsystem;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Config;
 
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
@@ -30,18 +35,6 @@ public final class SparkMaxFactory {
   public record MotorPair(SparkMax leader, SparkMax follower) {}
 
   /**
-   * Applies a partial SparkMax configuration to a motor with retry logic.
-   * This method will merge the given configuration with any existing 
-   * configuration applied to the motor and persist the changes.
-   * @param motor The SparkMax motor
-   * @param config The SparkMax configuration
-   * @return True if the configuration was applied successfully, false otherwise
-   */
-  public static boolean patchConfig(SparkMax motor, SparkMaxConfig config) {
-    return applyConfig(motor, config, ResetMode.kNoResetSafeParameters, PersistMode.kPersistParameters);
-  }
-
-  /**
    * Applies a SparkMax configuration to a motor with retry logic.
    * This method will replace any existing configuration applied to the motor.
    * @param motor The SparkMax motor
@@ -49,7 +42,13 @@ public final class SparkMaxFactory {
    * @return True if the configuration was applied successfully, false otherwise
    */
   public static boolean applyConfig(SparkMax motor, SparkMaxConfig config) {
-    return applyConfig(motor, config, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+    // Persisting to flash is an error while the robot is enabled (e.g. a code restart mid-match).
+    // The motor already holds its saved config from the earlier boot, so just apply it for this run.
+    PersistMode persist = DriverStation.isEnabled()
+      ? PersistMode.kNoPersistParameters
+      : PersistMode.kPersistParameters;
+    
+    return applyConfig(motor, config, ResetMode.kResetSafeParameters, persist);
   }
 
   /**
@@ -73,10 +72,28 @@ public final class SparkMaxFactory {
     }
     if (err != REVLibError.kOk) {
       Utils.logError("Failed to apply configuration to SparkMax with device ID: " + motor.getDeviceId() + " after 5 attempts. Error: " + err);
+      Timer.delay(0.05);
     }
 
     // Return true if the configuration was applied successfully, false otherwise
     return err == REVLibError.kOk;
+  }
+
+  /** 
+   * Logs any notable sticky faults from a previous run, then clears them so new ones are easy to spot. 
+   * @param motor The SparkMax motor
+   */
+  private static void logAndClearStickyFaults(SparkMax motor) {
+    var faults = motor.getStickyFaults();
+    var warnings = motor.getStickyWarnings();
+
+    // hasReset is expected after power-up, so it's left out to avoid noise
+    if (faults.rawBits != 0 || warnings.brownout || warnings.overcurrent) {
+      Utils.logWarning(String.format(
+        "SparkMax %d had sticky faults at boot: faults=0x%X brownout=%b overcurrent=%b",
+        motor.getDeviceId(), faults.rawBits, warnings.brownout, warnings.overcurrent));
+    }
+    motor.clearFaults();
   }
 
   /**
@@ -119,9 +136,10 @@ public final class SparkMaxFactory {
     SparkMax motor = new SparkMax(deviceID, motorType);
 
     // Apply the configuration to the motor
-    if (!applyConfig(motor, config)) {
-      Utils.logError("Failed to apply configuration to SparkMax with device ID: " + deviceID);
-    }
+    applyConfig(motor, config);
+
+    // Log and clear any sticky faults left from a previous run
+    logAndClearStickyFaults(motor);
 
     // Optimize the motor's CAN status frames to reduce bus utilization
     optimize(motor, isFollower);
@@ -239,7 +257,7 @@ public final class SparkMaxFactory {
     }
 
     // Partial patch the configuration to the motor
-    patchConfig(motor, signals);
+    applyConfig(motor, signals, ResetMode.kNoResetSafeParameters, PersistMode.kPersistParameters);
   }
 
   /**
@@ -260,8 +278,10 @@ public final class SparkMaxFactory {
     double timeout,
     Subsystem subsystem
   ) {
+    Config config = new Config(Volts.per(Second).of(rampRate), Volts.of(stepVoltage), Seconds.of(timeout));
+    
     return new SysIdRoutine(
-      new SysIdRoutine.Config(null, null, null, null),
+      config,
       new SysIdRoutine.Mechanism(
         volts -> motor.setVoltage(volts),
         log -> log.motor(motorName)

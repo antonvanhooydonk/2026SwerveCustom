@@ -47,7 +47,7 @@ public final class TalonFXFactory {
     // Retry up to 5 times if the configuration fails
     StatusCode status = StatusCode.GeneralError;
     for (int i = 0; i < 5 && status != StatusCode.OK; i++) {
-      status = motor.getConfigurator().apply(config);
+      status = motor.getConfigurator().apply(config, 0.25);
     }
     if (status != StatusCode.OK) {
       Utils.logError("Failed to apply configuration to TalonFX with device ID: " + motor.getDeviceID() + " after 5 attempts. Status: " + status);
@@ -68,12 +68,26 @@ public final class TalonFXFactory {
   public static boolean applySlot0(TalonFX motor, Slot0Configs slot0) {
     StatusCode status = StatusCode.GeneralError;
     for (int i = 0; i < 5 && status != StatusCode.OK; i++) {
-      status = motor.getConfigurator().apply(slot0);
+      status = motor.getConfigurator().apply(slot0, 0.25);
     }
     if (status != StatusCode.OK) {
       Utils.logError("Failed to apply Slot0 gains to TalonFX with device ID: " + motor.getDeviceID() + " after 5 attempts. Status: " + status);
     }
     return status == StatusCode.OK;
+  }
+
+  /** 
+   * Logs any sticky faults left from a previous run, then clears them so new ones are easy to spot.
+   * @param motor The TalonFX motor
+   */
+  private static void logAndClearStickyFaults(TalonFX motor) {
+    var faults = motor.getStickyFaultField();
+    faults.waitForUpdate(0.25);                 // make sure we have a real value, not the default
+    int bits = faults.getValue();
+    if (bits != 0) {
+      Utils.logWarning(String.format("TalonFX %d had sticky faults at boot: 0x%X", motor.getDeviceID(), bits));
+    }
+    motor.clearStickyFaults();
   }
 
   /**
@@ -99,9 +113,10 @@ public final class TalonFXFactory {
     TalonFX motor = new TalonFX(deviceID);
 
     // Apply the configuration to the motor
-    if (!applyConfig(motor, config)) {
-      Utils.logError("Failed to apply configuration to TalonFX with device ID: " + deviceID);
-    }
+    applyConfig(motor, config);
+
+    // Log and clear any sticky faults left from a previous run
+    logAndClearStickyFaults(motor);
 
     // Optimize the motor's CAN status frames to reduce bus utilization
     optimize(motor, isFollower);
