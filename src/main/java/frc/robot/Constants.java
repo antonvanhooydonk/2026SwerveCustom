@@ -95,18 +95,14 @@ public final class Constants {
     // SPI = 0
 
     // Reserved for swerve modules
-    // FL: encoder = A0, steer = CAN2, drive = CAN11
-    // FR: encoder = A1, steer = CAN8, drive = CAN12
-    // BL: encoder = A3, steer = CAN4, drive = CAN14
-    // BR: encoder = A2, steer = CAN6, drive = CAN13
     public static final int kFrontLeftDriveID   = 11;
     public static final int kFrontLeftSteerID   = 2;
-    public static final int kFrontRightDriveID  = 12;
+    public static final int kFrontRightDriveID  = 3;
     public static final int kFrontRightSteerID  = 8;
     public static final int kBackLeftDriveID    = 14;
     public static final int kBackLeftSteerID    = 4;
     public static final int kBackRightDriveID   = 13;
-    public static final int kBackRightSteerID   = 6;
+    public static final int kBackRightSteerID   = 3;
 
     // Arm motor ID
     public static final int kArmMotorID = 15;
