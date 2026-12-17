@@ -88,9 +88,6 @@ public final class Constants {
    * CAN bus IO constants
    */
   public static final class CANConstants {
-    // Swerve module drive & steer motor IDs are defined in /deploy/swerve/YYYY/modules/*.json
-    // Ensure that CAN constants defined here do not conflict with file definitions
-
     // Navx 3 ID
     // SPI = 0
 
