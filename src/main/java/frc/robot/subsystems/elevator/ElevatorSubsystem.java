@@ -355,12 +355,12 @@ public class ElevatorSubsystem extends SubsystemBase {
 
   /**
    * Gets whether the elevator is at the specified target height within tolerance
-   * @param targetHeightMeters Target height in meters
+   * @param heightMeters Target height in meters
    * @return True if at target
    */
-  private boolean isAtHeight(double targetHeightMeters) {
+  private boolean isAtHeight(double heightMeters) {
     return MathUtil.isNear(
-      targetHeightMeters,
+      heightMeters,
       getHeightMeters(),
       ElevatorConstants.kHeightToleranceMeters
     );

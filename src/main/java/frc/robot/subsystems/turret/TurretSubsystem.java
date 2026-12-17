@@ -365,12 +365,12 @@ public class TurretSubsystem extends SubsystemBase {
 
   /**
    * Gets whether the turret is at the specified target angle within tolerance
-   * @param targetAngleDegrees The target angle in degrees
+   * @param angleDegrees The target angle in degrees
    * @return True if at target
    */
-  private boolean isAtAngle(double targetAngleDegrees) {
+  private boolean isAtAngle(double angleDegrees) {
     return MathUtil.isNear(
-      Utils.normalizeAngleDegrees(targetAngleDegrees),
+      Utils.normalizeAngleDegrees(angleDegrees),
       getAngleDegrees(),
       TurretConstants.kAngleToleranceDegrees
     );

@@ -254,12 +254,12 @@ public class ClimberSubsystem extends SubsystemBase {
 
   /**
    * Check if climber is at the specified target position within tolerance
-   * @param targetDegrees The target position in degrees to check against
-   * @return true if within tolerance of the target position  
+   * @param angleDegrees The target position in degrees to check against
+   * @return true if within tolerance of the target position
    */
-  private boolean isAtAngle(double targetDegrees) {
+  private boolean isAtAngle(double angleDegrees) {
     return MathUtil.isNear(
-      Utils.normalizeAngleDegrees(targetDegrees),
+      Utils.normalizeAngleDegrees(angleDegrees),
       getAngleDegrees(),
       ClimberConstants.kAngleToleranceDegrees
     );
@@ -343,11 +343,11 @@ public class ClimberSubsystem extends SubsystemBase {
 
   /**
    * Command to move the climber to a specific position
-   * @param targetDegrees Target position in degrees
+   * @param angleDegrees Target position in degrees
    * @return Command that moves the climber to the target position
    */
-  public Command setAngleCommand(double targetDegrees) {
-    return run(() -> setAngle(targetDegrees))
+  public Command setAngleCommand(double angleDegrees) {
+    return run(() -> setAngle(angleDegrees))
       .until(this::isAtAngle)
       .withTimeout(ClimberConstants.kMoveTimeoutSeconds)
       .withName("Climber_SetAngle");
