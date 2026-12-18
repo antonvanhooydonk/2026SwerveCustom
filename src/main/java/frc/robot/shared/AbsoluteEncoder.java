@@ -108,12 +108,12 @@ public class AbsoluteEncoder implements Sendable {
    * @return Angle in radians (-π to π)
    */
   public double getAngleRadians() {
-    double angle = analogEncoder.get() * 2.0 * Math.PI;
+    double angleRadians = analogEncoder.get() * 2.0 * Math.PI;
     if (inverted) { 
-      angle = -angle;
+      angleRadians = -angleRadians;
     }
-    angle -= offsetRadians;
-    return Utils.normalizeAngleRadians(angle);
+    angleRadians -= offsetRadians;
+    return Utils.normalizeAngleRadians(angleRadians);
   }
   
   /**
@@ -148,11 +148,11 @@ public class AbsoluteEncoder implements Sendable {
    * @return Raw angle in radians (-π to π) 
    */
   public double getRawAngleRadians() {
-    double angle = analogEncoder.get() * 2.0 * Math.PI;
+    double angleRadians = analogEncoder.get() * 2.0 * Math.PI;
     if (inverted) { 
-      angle = -angle;
+      angleRadians = -angleRadians;
     }
-    return Utils.normalizeAngleRadians(angle);
+    return Utils.normalizeAngleRadians(angleRadians);
   }
   
   /**
