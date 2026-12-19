@@ -499,7 +499,7 @@ public class ElevatorSubsystem extends SubsystemBase {
   public Command holdPositionCommand() {
     return startRun(
       () -> { 
-        if (!isAtHeight(targetHeightMeters)) {
+        if (!isAtHeight()) {
           targetHeightMeters = getHeightMeters();
         }
       },

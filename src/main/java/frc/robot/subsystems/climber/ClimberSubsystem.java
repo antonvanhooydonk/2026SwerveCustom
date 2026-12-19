@@ -405,7 +405,7 @@ public class ClimberSubsystem extends SubsystemBase {
   public Command holdAngleCommand() {
     return startRun(
       () -> {
-        if (!isAtAngle(targetAngleDegrees)) {
+        if (!isAtAngle()) {
           targetAngleDegrees = getAngleDegrees();
         }
       },
