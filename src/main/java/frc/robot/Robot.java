@@ -33,10 +33,10 @@ public class Robot extends TimedRobot {
     // Start WPILib data logging (writes .wpilog to the roboRIO, or USB stick if present)
     // Ensure a FAT32 USB stick is inserted into the roboRIO before booting to log to 
     // USB instead of filling up the roboRIO's storage.
-    DataLogManager.start();
+    // DataLogManager.start();
 
     // Also log DriverStation control/joystick data and console output
-    DriverStation.startDataLog(DataLogManager.getLog());
+    // DriverStation.startDataLog(DataLogManager.getLog());
 
     // Instantiate our RobotContainer. This will perform all our button bindings, 
     // and put our autonomous chooser on the dashboard.
