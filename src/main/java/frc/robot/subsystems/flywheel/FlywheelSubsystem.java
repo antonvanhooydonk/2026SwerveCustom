@@ -293,13 +293,22 @@ public class FlywheelSubsystem extends SubsystemBase {
 
   /**
    * Command to spin the flywheel to a target velocity without waiting.
-   * Useful when pre-spinning during aiming.
    * @param rpm Target velocity in RPM
    * @return Command to set flywheel velocity
    */
   public Command setRPMCommand(double rpm) {
     return run(() -> setRPM(rpm))
       .withName("Flywheel_setRPM");
+  }
+
+  /**
+   * Command to spin the flywheel to an idling/warmup velocity.
+   * Useful when pre-spinning during aiming.
+   * @return Command to set flywheel velocity
+   */
+  public Command idleCommand() {
+    return run(() -> setRPM(FlywheelConstants.kFlywheelIdlingRPM))
+      .withName("Flywheel_Idle");
   }
 
   /**

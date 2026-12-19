@@ -29,6 +29,7 @@ public final class FlywheelConstants {
   public static final double kFlywheelMaxRPM          = 0.90 * kMotorFreeRPM / kGearRatio; // Keep headroom: free speed is unreachable under load
   public static final double kFlywheelToleranceRPM    = 100.0;  // RPM window to consider flywheel at target
   public static final double kFlywheelMinSpinningRPM  = 100.0;  // RPM threshold to consider flywheel spinning
+  public static final double kFlywheelIdlingRPM       = 1500.0; // idling/warmup RPM
 
   public static final double kFlywheelDefaultDistanceToTarget = 2.0; // Default distance to target if robot or target pose is null
   public static final double kShotLatencySeconds = 0.10; // placeholder: measure/tune
