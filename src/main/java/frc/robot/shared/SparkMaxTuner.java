@@ -3,8 +3,6 @@ package frc.robot.shared;
 
 import java.util.Arrays;
 
-import com.revrobotics.PersistMode;
-import com.revrobotics.ResetMode;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkMaxConfig;
 
@@ -96,12 +94,7 @@ public final class SparkMaxTuner {
         .kG(cur[6]);
 
     for (SparkMax motor : motors) {
-      SparkMaxFactory.applyConfig(
-        motor,
-        tune,
-        ResetMode.kNoResetSafeParameters,
-        PersistMode.kNoPersistParameters
-      );
+      SparkMaxFactory.patchConfig(motor, tune);
     }
   }
 }

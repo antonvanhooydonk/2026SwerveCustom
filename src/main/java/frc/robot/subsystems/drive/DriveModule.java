@@ -625,12 +625,7 @@ public class DriveModule implements Sendable {
     brakeConfig.idleMode(brake ? IdleMode.kBrake : IdleMode.kCoast);
 
     // Apply the configuration to the steering motor
-    SparkMaxFactory.applyConfig(
-      steerMotor, 
-      brakeConfig, 
-      ResetMode.kNoResetSafeParameters, 
-      PersistMode.kNoPersistParameters
-    );
+    SparkMaxFactory.patchConfig(steerMotor, brakeConfig);
   }
 
   /**
