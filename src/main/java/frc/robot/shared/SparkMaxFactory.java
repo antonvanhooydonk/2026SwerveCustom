@@ -41,6 +41,23 @@ public final class SparkMaxFactory {
    * @param config The SparkMax configuration
    * @return True if the configuration was applied successfully, false otherwise
    */
+  public static boolean patchConfig(SparkMax motor, SparkMaxConfig config) {
+    // Persisting to flash is an error while the robot is enabled (e.g. a code restart mid-match).
+    // The motor already holds its saved config from the earlier boot, so just apply it for this run.
+    PersistMode persist = DriverStation.isEnabled()
+      ? PersistMode.kNoPersistParameters
+      : PersistMode.kPersistParameters;
+    
+    return applyConfig(motor, config, ResetMode.kNoResetSafeParameters, persist);
+  }
+
+  /**
+   * Applies a SparkMax configuration to a motor with retry logic.
+   * This method will replace any existing configuration applied to the motor.
+   * @param motor The SparkMax motor
+   * @param config The SparkMax configuration
+   * @return True if the configuration was applied successfully, false otherwise
+   */
   public static boolean applyConfig(SparkMax motor, SparkMaxConfig config) {
     // Persisting to flash is an error while the robot is enabled (e.g. a code restart mid-match).
     // The motor already holds its saved config from the earlier boot, so just apply it for this run.
@@ -97,25 +114,25 @@ public final class SparkMaxFactory {
   }
 
   /**
-   * Creates, configures & optimizes an independent non-follower SparkMax brushless 
+   * Creates, configures & optimizes an independent SparkMax brushless 
    * motor with the given device ID and configuration.
    * @param deviceID The CAN ID of the motor
    * @param config The SparkMax configuration to apply to the motor
    * @return The SparkMax motor with the given device ID and configuration
    */
   public static SparkMax createMotor(int deviceID, SparkMaxConfig config) {
-    return createMotor(deviceID, MotorType.kBrushless, config, false);
+    return createMotor(deviceID, MotorType.kBrushless, config, false, false);
   }
 
   /**
-   * Creates, configures & optimizes an independent non-follower SparkMax brushed 
+   * Creates, configures & optimizes an independent SparkMax brushed 
    * motor with the given device ID and configuration.
    * @param deviceID The CAN ID of the motor
    * @param config The SparkMax configuration to apply to the motor
    * @return The SparkMax motor with the given device ID and configuration
    */
   public static SparkMax createBrushedMotor(int deviceID, SparkMaxConfig config) {
-    return createMotor(deviceID, MotorType.kBrushed, config, false);
+    return createMotor(deviceID, MotorType.kBrushed, config, false, false);
   }
 
   /**
@@ -123,6 +140,7 @@ public final class SparkMaxFactory {
    * @param deviceID The CAN ID that the motor is connected to
    * @param motorType The type of motor (brushless or brushed)
    * @param config The SparkMax configuration to apply to the motor
+   * @param isLeader Whether the motor is a leader (affects CAN status frame optimization)
    * @param isFollower Whether the motor is a follower (affects CAN status frame optimization)
    * @return A SparkMax motor with the given device ID and configuration
    */
@@ -130,6 +148,7 @@ public final class SparkMaxFactory {
     int deviceID, 
     MotorType motorType, 
     SparkMaxConfig config, 
+    boolean isLeader,
     boolean isFollower
   ) {
     // Create the motor
@@ -142,7 +161,7 @@ public final class SparkMaxFactory {
     logAndClearStickyFaults(motor);
 
     // Optimize the motor's CAN status frames to reduce bus utilization
-    optimize(motor, isFollower);
+    optimize(motor, 20, 20, isLeader, isFollower);
 
     // Return the motor
     return motor;
@@ -181,7 +200,7 @@ public final class SparkMaxFactory {
     boolean followerIsInverted
   ) {
     // Create the leader motor
-    SparkMax leaderMotor = createMotor(leaderDeviceID, motorType, config, false);
+    SparkMax leaderMotor = createMotor(leaderDeviceID, motorType, config, true, false);
 
     // Create the follower motor configuration based on the leader motor configuration
     SparkMaxConfig followerConfig = new SparkMaxConfig();
@@ -191,29 +210,10 @@ public final class SparkMaxFactory {
       .inverted(followerIsInverted); // sets the follower inversion relative to the leader motor
     
     // Create the follower motor
-    SparkMax followerMotor = createMotor(followerDeviceID, motorType, followerConfig, true);
+    SparkMax followerMotor = createMotor(followerDeviceID, motorType, followerConfig, false, true);
     
     // Return the motors
     return new MotorPair(leaderMotor, followerMotor);
-  }
-
-  /**
-   * Optimizes the CAN status frames for a SparkMax motor to reduce bus utilization
-   * using a set of sensible default values.
-   * @param motor The SparkMax motor
-   */
-  public static void optimize(SparkMax motor) {
-    optimize(motor, false);
-  }
-
-  /**
-   * Optimizes the CAN status frames for a SparkMax motor to reduce bus utilization
-   * using a set of sensible default values.
-   * @param motor The SparkMax motor
-   * @param isFollower Whether the motor is a follower (affects CAN status frame optimization)
-   */
-  public static void optimize(SparkMax motor, boolean isFollower) {
-    optimize(motor, 20, 20, isFollower);
   }
 
   /**
@@ -222,12 +222,14 @@ public final class SparkMaxFactory {
    * @param motor The SparkMax motor
    * @param primaryEncoderPositionPeriodMs The update period for the primary encoder position in milliseconds
    * @param primaryEncoderVelocityPeriodMs The update period for the primary encoder velocity in milliseconds
-   * @param isFollower Whether the motor is a follower (affects CAN status frame optimization
+   * @param isLeader Whether the motor is a leader (affects CAN status frame optimization)
+   * @param isFollower Whether the motor is a follower (affects CAN status frame optimization)
    */
   public static void optimize(
     SparkMax motor,
     int primaryEncoderPositionPeriodMs,
     int primaryEncoderVelocityPeriodMs,
+    boolean isLeader,
     boolean isFollower
   ) {
     SparkMaxConfig signals = new SparkMaxConfig();
@@ -251,13 +253,13 @@ public final class SparkMaxFactory {
         .primaryEncoderVelocityPeriodMs(primaryEncoderVelocityPeriodMs)
         .externalOrAltEncoderPosition(500)
         .externalOrAltEncoderVelocity(500)
-        .appliedOutputPeriodMs(500)
+        .appliedOutputPeriodMs(isLeader ? 10 : 500)
         .faultsPeriodMs(200)
         .analogVoltagePeriodMs(500); 
     }
 
     // Partial patch the configuration to the motor
-    applyConfig(motor, signals, ResetMode.kNoResetSafeParameters, PersistMode.kPersistParameters);
+    patchConfig(motor, signals);
   }
 
   /**

@@ -91,24 +91,25 @@ public final class TalonFXFactory {
   }
 
   /**
-   * Creates, configures & optimizes an independent non-follower 
-   * TalonFX motor with the given device ID and configuration.
+   * Creates, configures & optimizes an independent TalonFX motor with the given device ID and configuration.
    * @param deviceID The CAN ID that the motor is connected to
    * @param config The TalonFX configuration to apply to the motor
    * @return A TalonFX motor with the given device ID and configuration
    */
   public static TalonFX createMotor(int deviceID, TalonFXConfiguration config) {
-    return createMotor(deviceID, config, false);
+    return createMotor(deviceID, config, false, false);
   }
 
   /**
-   * Creates, configures & optimizes a TalonFX motor with the given device ID and configuration.
+   * Creates, configures & optimizes a TalonFX motor that is part 
+   * of a pair with the given device ID and configuration.
    * @param deviceID The CAN ID that the motor is connected to
    * @param config The TalonFX configuration to apply to the motor
+   * @param isLeader Whether the motor is a leader (affects CAN status frame optimization)
    * @param isFollower Whether the motor is a follower (affects CAN status frame optimization)
    * @return A TalonFX motor with the given device ID and configuration
    */
-  public static TalonFX createMotor(int deviceID, TalonFXConfiguration config, boolean isFollower) {
+  public static TalonFX createMotor(int deviceID, TalonFXConfiguration config, boolean isLeader, boolean isFollower) {
     // Create the motor
     TalonFX motor = new TalonFX(deviceID);
 
@@ -119,7 +120,7 @@ public final class TalonFXFactory {
     logAndClearStickyFaults(motor);
 
     // Optimize the motor's CAN status frames to reduce bus utilization
-    optimize(motor, isFollower);
+    optimize(motor, 50.0, 50.0, isLeader, isFollower);
 
     // Return the motor
     return motor;
@@ -140,8 +141,8 @@ public final class TalonFXFactory {
     boolean followerIsInverted
   ) {
     // Create the motors
-    TalonFX leaderMotor = createMotor(leaderDeviceID, config, false);
-    TalonFX followerMotor = createMotor(followerDeviceID, config, true);
+    TalonFX leaderMotor = createMotor(leaderDeviceID, config, true, false);
+    TalonFX followerMotor = createMotor(followerDeviceID, config, false, true);
 
     // Set the follower motor to follow the leader motor
     followerMotor.setControl(new Follower(
@@ -154,33 +155,19 @@ public final class TalonFXFactory {
   }
 
   /**
-   * Optimizes the CAN status frames for a TalonFX motor to reduce
-   * bus utilization using a set of sensible default values.
-   * @param motor The TalonFX motor
-   */
-  public static void optimize(TalonFX motor) {
-    optimize(motor, false);
-  }
-
-  /**
-   * Optimizes the CAN status frames for a TalonFX motor to reduce 
-   * bus utilization using a set of sensible default values.
-   * @param motor The TalonFX motor
-   * @param isFollower Whether the motor is a follower (affects CAN status frame optimization)
-   */
-  public static void optimize(TalonFX motor, boolean isFollower) {
-    optimize(motor, 50.0, 50.0, isFollower);
-  }
-
-  /**
    * Optimizes the CAN status frames for a TalonFX motor to reduce bus utilization
    * using the provided update frequencies for each status frame.
    * @param motor The TalonFX motor
+   * @param velocityUpdateHz The update frequency for the velocity status frame in Hz
+   * @param positionUpdateHz The update frequency for the position status frame in Hz
+   * @param isLeader Whether the motor is a leader (affects CAN status frame optimization)
+   * @param isFollower Whether the motor is a follower (affects CAN status frame optimization
    */
   public static void optimize(
     TalonFX motor, 
     double velocityUpdateHz, 
     double positionUpdateHz, 
+    boolean isLeader, 
     boolean isFollower
   ) {
     // Check if the motor is a follower and apply the appropriate update frequencies
@@ -190,10 +177,19 @@ public final class TalonFXFactory {
       motor.getMotorVoltage().setUpdateFrequency(10.0);
       motor.getSupplyCurrent().setUpdateFrequency(10.0);
       motor.getDeviceTemp().setUpdateFrequency(4.0);
-    } else {
+    }
+    else {
+      // Tracking signals used by followers
+      if (isLeader) {
+        motor.getDutyCycle().setUpdateFrequency(100.0);
+        motor.getMotorVoltage().setUpdateFrequency(100.0);
+        motor.getTorqueCurrent().setUpdateFrequency(100.0);
+      }
+
+      // Telemetry & homing signals
       motor.getVelocity().setUpdateFrequency(velocityUpdateHz);
       motor.getPosition().setUpdateFrequency(positionUpdateHz);
-      motor.getMotorVoltage().setUpdateFrequency(50.0);
+      motor.getStatorCurrent().setUpdateFrequency(50.0); // Helpful for hard-stop homing
       motor.getSupplyCurrent().setUpdateFrequency(10.0);
       motor.getDeviceTemp().setUpdateFrequency(4.0);
     }
