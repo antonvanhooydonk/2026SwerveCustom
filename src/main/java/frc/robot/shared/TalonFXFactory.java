@@ -145,7 +145,7 @@ public final class TalonFXFactory {
 
     // Set the follower motor to follow the leader motor
     followerMotor.setControl(new Follower(
-      leaderDeviceID, 
+      leaderMotor.getDeviceID(),
       followerIsInverted ? MotorAlignmentValue.Opposed : MotorAlignmentValue.Aligned
     ));
     
