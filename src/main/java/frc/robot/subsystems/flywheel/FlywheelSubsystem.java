@@ -255,7 +255,6 @@ public class FlywheelSubsystem extends SubsystemBase {
    * Initializes the flywheel at the start of the autonomous phase.
    */
   public void autonomousInit() {
-    stop();
     Utils.logInfo("Flywheel subsystem initialized for autonomous");
   }
 
@@ -263,7 +262,6 @@ public class FlywheelSubsystem extends SubsystemBase {
    * Initializes the flywheel at the start of the teleop phase.
    */
   public void teleopInit() {
-    stop();
     Utils.logInfo("Flywheel subsystem initialized for teleop");
   }
 
@@ -271,7 +269,6 @@ public class FlywheelSubsystem extends SubsystemBase {
    * Initializes the flywheel for post match (disabled) state.
    */
   public void postMatch() {
-    stop();
     Utils.logInfo("Flywheel subsystem initialized for post match");
   }
 
