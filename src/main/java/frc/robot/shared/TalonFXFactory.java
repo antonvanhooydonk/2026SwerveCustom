@@ -189,9 +189,10 @@ public final class TalonFXFactory {
       // Telemetry & homing signals
       motor.getVelocity().setUpdateFrequency(velocityUpdateHz);
       motor.getPosition().setUpdateFrequency(positionUpdateHz);
-      motor.getStatorCurrent().setUpdateFrequency(50.0); // Helpful for hard-stop homing
+      motor.getMotorVoltage().setUpdateFrequency(10.0);
       motor.getSupplyCurrent().setUpdateFrequency(10.0);
       motor.getDeviceTemp().setUpdateFrequency(4.0);
+      motor.getStatorCurrent().setUpdateFrequency(50.0); // Helpful for hard-stop homing
     }
 
     // Optimize the motor's CAN status frames to reduce bus utilization
