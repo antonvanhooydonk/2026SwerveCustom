@@ -46,9 +46,8 @@ public class Scoring {
   }
 
   /**
-   * Creates a command that will shoot at the given target pose. 
-   * The command will aim the turret and spin up the flywheel 
-   * to the correct speed, and then feed balls into the 
+   * Creates a command that will shoot at the given target pose. The command will aim the 
+   * turret and spin up the flywheel to the correct speed, and then feed balls into the 
    * shooter when ready.
    * @param targetSupplier A supplier that provides the target pose to shoot at
    * @return A command that will shoot at the given target pose
