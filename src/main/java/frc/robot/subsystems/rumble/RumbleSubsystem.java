@@ -21,7 +21,7 @@ public class RumbleSubsystem extends SubsystemBase {
   private CommandXboxController controller;
       
   /**
-   * Creates a new FeedbackSubsystem.
+   * Creates a new RumbleSubsystem.
    * @param controller The Xbox controller to use for rumble feedback
    */
   public RumbleSubsystem(CommandXboxController controller) {
@@ -34,9 +34,6 @@ public class RumbleSubsystem extends SubsystemBase {
     // Output initialization progress
     Utils.logInfo("Rumble subsystem initialized");
   }
-
-  @Override
-  public void periodic() {}
 
   // ----------------------------------------------------------------------------------------
   // Private state methods
@@ -122,9 +119,8 @@ public class RumbleSubsystem extends SubsystemBase {
    * @return Command that rumbles then stops
    */
   public Command setRumbleCommand(double intensity, double duration, RumbleType rumbleType) {
-    return run(() -> setRumble(intensity, rumbleType))
+    return startEnd(() -> setRumble(intensity, rumbleType), this::off)
       .withTimeout(MathUtil.clamp(duration, 0.0, 10.0))
-      .finallyDo(this::off)
       .ignoringDisable(true)
       .withName("Rumble_Custom");
   }
