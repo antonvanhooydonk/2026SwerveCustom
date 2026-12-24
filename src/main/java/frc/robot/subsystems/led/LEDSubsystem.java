@@ -9,6 +9,7 @@ import edu.wpi.first.wpilibj.AddressableLEDBuffer;
 import edu.wpi.first.wpilibj.LEDPattern;
 import edu.wpi.first.wpilibj.util.Color;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 import frc.robot.Constants.PWMConstants;
@@ -63,7 +64,7 @@ public class LEDSubsystem extends SubsystemBase {
    */
   private void cancelCurrent() {
     Command current = getCurrentCommand();
-    if (current != null) {
+    if (current != null && current != getDefaultCommand()) {
       current.cancel();
     }
   }
@@ -93,7 +94,7 @@ public class LEDSubsystem extends SubsystemBase {
    */
   public void postMatch() {
     cancelCurrent();
-    setPattern(LEDConstants.kTeamColorsPattern);
+    CommandScheduler.getInstance().schedule(teamColorsCommand());
     Utils.logInfo("LED subsystem initialized for post match");
   }
 

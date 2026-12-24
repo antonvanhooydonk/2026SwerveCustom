@@ -57,7 +57,7 @@ public class RumbleSubsystem extends SubsystemBase {
    */
   private void cancelCurrent() {
     Command current = getCurrentCommand();
-    if (current != null) {
+    if (current != null && current != getDefaultCommand()) {
       current.cancel();
     }
   }
