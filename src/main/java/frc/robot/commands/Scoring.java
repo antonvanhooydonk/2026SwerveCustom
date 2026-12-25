@@ -57,8 +57,7 @@ public class Scoring {
     Supplier<ChassisSpeeds> fieldSpeeds = driveSubsystem::getFieldRelativeSpeeds;
 
     // Rising-only debounce means this drops immediately when either condition fails
-    Trigger ready = flywheelSubsystem.isFlywheelAtTargetTrigger
-      .and(turretSubsystem.isAtTargetTrigger);
+    Trigger ready = flywheelSubsystem.isFlywheelAtTargetTrigger.and(turretSubsystem.isAtTargetTrigger);
 
     return Commands.parallel(
       flywheelSubsystem.shootAtPoseCommand(turretPose, targetSupplier, fieldSpeeds),
