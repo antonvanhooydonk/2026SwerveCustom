@@ -36,7 +36,8 @@ public final class SparkMaxFactory {
 
   /**
    * Applies a SparkMax configuration to a motor with retry logic.
-   * This method will replace any existing configuration applied to the motor.
+   * This method will merge the passed configuration with any 
+   * existing configuration already applied to the motor.
    * @param motor The SparkMax motor
    * @param config The SparkMax configuration
    * @return True if the configuration was applied successfully, false otherwise
