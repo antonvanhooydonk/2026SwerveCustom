@@ -180,9 +180,7 @@ public class DriveModule implements Sendable {
     cachedPosition = new SwerveModulePosition(0.0, Rotation2d.kZero);
 
     // Initialize simulation if running in simulation mode
-    if (RobotBase.isSimulation()) {
-      initSimulation();
-    }
+    initSimulation();
 
     // Initialize dashboard values
     SmartDashboard.putData("Drive/Modules/" + this.moduleName, this);
@@ -275,40 +273,6 @@ public class DriveModule implements Sendable {
   }
 
   /**
-   * Creates the physics models for this module and points them at the simulated
-   * motor controllers. The real TalonFX / SparkMax control code keeps running 
-   * unchanged. The physics models just play the part of the motor, gearbox and wheel.
-   */
-  private void initSimulation() {
-    // --- Drive: Kraken X60 -> gearbox -> wheel (with 1/4 of the robot's mass reflected to it)
-    DCMotor kraken = DCMotor.getKrakenX60(1);
-    driveWheelSim = new DCMotorSim(
-      LinearSystemId.createDCMotorSystem(kraken, DriveConstants.kSimDriveMOI, DriveConstants.kDriveGearRatio),
-      kraken
-    );
-    driveMotorSim = driveMotor.getSimState();
-
-    // Match this to the InvertedValue in getDriveMotorConfig(). Phoenix applies the 
-    // configured inversion itself; this only describes how the motor is mounted.
-    driveMotorSim.Orientation = ChassisReference.CounterClockwise_Positive;
-
-    // --- Steer: NEO -> gearbox -> module casing
-    DCMotor neo = DCMotor.getNEO(1);
-    steerAssemblySim = new DCMotorSim(
-      LinearSystemId.createDCMotorSystem(neo, DriveConstants.kSimSteerMOI, DriveConstants.kSteerGearRatio),
-      neo
-    );
-    steerMotorSim = new SparkMaxSim(steerMotor, neo);
-
-    // Start with the wheel pointing straight ahead and every sensor agreeing about it
-    driveWheelSim.setState(0.0, 0.0);
-    steerAssemblySim.setState(0.0, 0.0);
-    absoluteEncoder.setSimulatedAngleRadians(0.0);
-    steerMotorSim.setPosition(0.0);
-    resetEncoders();
-  }
-
-  /**
    * Called by the drive subsystem's periodic() method
    */
   public void periodic() {
@@ -353,6 +317,11 @@ public class DriveModule implements Sendable {
    * @param dtSeconds Time step in seconds
    */
   public void simulationPeriodic(double dtSeconds) {
+    // Only initialize simulation if running in simulation mode
+    if (!RobotBase.isSimulation()) {
+      return;
+    }
+
     double batteryVolts = RobotController.getBatteryVoltage();
 
     // ---- Drive wheel ----
@@ -395,6 +364,45 @@ public class DriveModule implements Sendable {
 
     // 4. The absolute encoder always reports the true angle of the module
     absoluteEncoder.setSimulatedAngleRadians(steerAssemblySim.getAngularPositionRad());
+  }
+
+  /**
+   * Creates the physics models for this module and points them at the simulated
+   * motor controllers. The real TalonFX / SparkMax control code keeps running 
+   * unchanged. The physics models just play the part of the motor, gearbox and wheel.
+   */
+  private void initSimulation() {
+    // Only initialize simulation if running in simulation mode
+    if (!RobotBase.isSimulation()) {
+      return;
+    }
+
+    // --- Drive: Kraken X60 -> gearbox -> wheel (with 1/4 of the robot's mass reflected to it)
+    DCMotor kraken = DCMotor.getKrakenX60(1);
+    driveWheelSim = new DCMotorSim(
+      LinearSystemId.createDCMotorSystem(kraken, DriveConstants.kSimDriveMOI, DriveConstants.kDriveGearRatio),
+      kraken
+    );
+    driveMotorSim = driveMotor.getSimState();
+
+    // Match this to the InvertedValue in getDriveMotorConfig(). Phoenix applies the 
+    // configured inversion itself; this only describes how the motor is mounted.
+    driveMotorSim.Orientation = ChassisReference.CounterClockwise_Positive;
+
+    // --- Steer: NEO -> gearbox -> module casing
+    DCMotor neo = DCMotor.getNEO(1);
+    steerAssemblySim = new DCMotorSim(
+      LinearSystemId.createDCMotorSystem(neo, DriveConstants.kSimSteerMOI, DriveConstants.kSteerGearRatio),
+      neo
+    );
+    steerMotorSim = new SparkMaxSim(steerMotor, neo);
+
+    // Start with the wheel pointing straight ahead and every sensor agreeing about it
+    driveWheelSim.setState(0.0, 0.0);
+    steerAssemblySim.setState(0.0, 0.0);
+    absoluteEncoder.setSimulatedAngleRadians(0.0);
+    steerMotorSim.setPosition(0.0);
+    resetEncoders();
   }
 
   /**

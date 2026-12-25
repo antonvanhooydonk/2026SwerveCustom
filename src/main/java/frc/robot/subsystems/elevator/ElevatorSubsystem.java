@@ -137,6 +137,11 @@ public class ElevatorSubsystem extends SubsystemBase {
   
   @Override
   public void simulationPeriodic() {
+    // Only initialize simulation if running in simulation mode
+    if (!RobotBase.isSimulation()) {
+      return;
+    }
+
     // 1. Tell the simulated TalonFX what the battery is doing
     leaderSim.setSupplyVoltage(RobotController.getBatteryVoltage());
 

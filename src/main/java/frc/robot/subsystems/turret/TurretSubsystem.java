@@ -179,6 +179,11 @@ public class TurretSubsystem extends SubsystemBase {
    * up the physics model and visualization for simulation mode.
    */
   private void initSimulation() {
+    // Only initialize simulation if running in simulation mode
+    if (!RobotBase.isSimulation()) {
+      return;
+    }
+    
     turretMotorSim = turretMotor.getSimState();
 
     // Must match the InvertedValue in getMotorConfig()

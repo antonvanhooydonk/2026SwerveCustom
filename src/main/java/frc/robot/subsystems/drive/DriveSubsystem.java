@@ -343,6 +343,11 @@ public class DriveSubsystem extends SubsystemBase {
 
   @Override
   public void simulationPeriodic() {
+    // Only initialize simulation if running in simulation mode
+    if (!RobotBase.isSimulation()) {
+      return;
+    }
+
     // Advance every module's motor/wheel physics, then read the results back immediately
     for (int i = 0; i < 4; i++) {
       modules[i].simulationPeriodic(DriveConstants.kPeriodicTimeSeconds);
