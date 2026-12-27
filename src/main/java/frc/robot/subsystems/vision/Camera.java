@@ -103,7 +103,7 @@ public class Camera {
 
   /**
    * Gets the PhotonCamera instance
-   * @return
+   * @return The PhotonCamera instance
    */
   public PhotonCamera getCamera() {
     return camera;
@@ -111,7 +111,7 @@ public class Camera {
 
   /**
    * Gets the PhotonPoseEstimator instance
-   * @return
+   * @return The PhotonPoseEstimator instance
    */
   public PhotonPoseEstimator getPoseEstimator() {
     return poseEstimator;
@@ -119,7 +119,7 @@ public class Camera {
 
   /**
    * Gets the cached results
-   * @return
+   * @return A copy of the cached results
    */
   public List<PhotonPipelineResult> getCachedResults() {
     return new ArrayList<>(cachedResults);
@@ -135,6 +135,7 @@ public class Camera {
 
   /**
    * Gets the total number of results in cache
+   * @return The number of cached results
    */
   public int getCachedResultCount() {
     return cachedResults.size();
@@ -142,6 +143,7 @@ public class Camera {
 
   /**
   * Gets the timestamp of the most recent result
+  * @return The timestamp of the most recent result in seconds
   */
   public double getLatestTimestamp() {
     return getLatestResult().getTimestampSeconds();
@@ -156,6 +158,7 @@ public class Camera {
 
   /**
   * Gets the current pipeline index (if multiple pipelines are configured)
+  * @return The current pipeline index
   */
   public int getPipelineIndex() {
     return camera.getPipelineIndex();
